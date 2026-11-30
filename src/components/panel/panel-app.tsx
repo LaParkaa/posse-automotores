@@ -130,11 +130,11 @@ export function PanelApp({ vehiculos, ahora }: { vehiculos: Vehiculo[]; ahora: s
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-lg flex-col">
+    <div className="mx-auto flex min-h-screen max-w-lg flex-col lg:max-w-5xl">
       {/* El inicio es una pantalla aparte, con su propio encabezado: la barra de arriba es solo de las secciones. */}
       {tab !== "inicio" && (
         <header
-          className="sticky top-0 z-30 border-b border-white/10 bg-car-black/95 px-4 pb-2 backdrop-blur"
+          className="sticky top-0 z-30 border-b border-white/10 bg-car-black/95 px-4 pb-2 backdrop-blur lg:px-6"
           style={{ paddingTop: "calc(0.5rem + env(safe-area-inset-top))" }}
         >
           <div className="flex items-center gap-2">
@@ -142,11 +142,11 @@ export function PanelApp({ vehiculos, ahora }: { vehiculos: Vehiculo[]; ahora: s
               type="button"
               onClick={() => irA("inicio")}
               aria-label="Volver al inicio"
-              className="-ml-2 flex size-11 items-center justify-center rounded-full text-car-white active:bg-white/10"
+              className="-ml-2 flex size-11 items-center justify-center rounded-full text-car-white active:bg-white/10 lg:hidden"
             >
               <ChevronLeft size={24} />
             </button>
-            <h1 className="font-condensed text-xl font-black italic uppercase tracking-wide text-car-white">
+            <h1 className="font-condensed text-xl font-black italic uppercase tracking-wide text-car-white lg:text-2xl">
               {TITULOS_PANEL[tab]}
             </h1>
           </div>
@@ -154,7 +154,7 @@ export function PanelApp({ vehiculos, ahora }: { vehiculos: Vehiculo[]; ahora: s
       )}
 
       <main
-        className={`flex-1 px-4 ${tab === "inicio" ? "pb-10" : "pb-32 pt-4"}`}
+        className={`flex-1 px-4 lg:px-6 ${tab === "inicio" ? "pb-10" : "pb-32 pt-4 lg:pb-10"}`}
         style={tab === "inicio" ? { paddingTop: "calc(1.5rem + env(safe-area-inset-top))" } : undefined}
       >
         {tab === "inicio" ? (
@@ -198,7 +198,7 @@ export function PanelApp({ vehiculos, ahora }: { vehiculos: Vehiculo[]; ahora: s
       {tab !== "inicio" && (
       <nav
         aria-label="Secciones"
-        className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-lg justify-around border-t border-white/10 bg-car-black/95 backdrop-blur"
+        className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-lg justify-around border-t border-white/10 bg-car-black/95 backdrop-blur lg:max-w-5xl lg:justify-center lg:gap-10"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         {(
@@ -214,7 +214,7 @@ export function PanelApp({ vehiculos, ahora }: { vehiculos: Vehiculo[]; ahora: s
             type="button"
             onClick={() => irA(valor)}
             aria-current={tab === valor ? "page" : undefined}
-            className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-bold uppercase ${
+            className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-bold uppercase lg:flex-none lg:px-6 ${
               tab === valor ? "text-car-gold" : "text-car-muted"
             }`}
           >
@@ -223,7 +223,7 @@ export function PanelApp({ vehiculos, ahora }: { vehiculos: Vehiculo[]; ahora: s
         ))}
         <Link
           href="/admin/vehiculos/nuevo"
-          className="flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-bold uppercase text-car-muted"
+          className="flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-bold uppercase text-car-muted lg:flex-none lg:px-6"
         >
           <Plus size={20} /> Agregar
         </Link>

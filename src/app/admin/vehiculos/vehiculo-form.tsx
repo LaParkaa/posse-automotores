@@ -81,6 +81,7 @@ export function VehiculoForm({
       tipo: (datos.get("tipo") as string) || null,
       descripcion: null,
       precio_texto: (datos.get("precio_texto") as string) || "Consultá precio",
+      precio_interno: (datos.get("precio_interno") as string) || null,
       cover_image_url: imagenes[0] ?? null,
       imagenes: [],
       videos: [],
@@ -305,8 +306,14 @@ export function VehiculoForm({
         <h2 className={sectionTitleClass}>Precio y estado</h2>
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
-            <label className={labelClass}>Precio</label>
+            <label className={labelClass}>Precio público</label>
             <input name="precio_texto" defaultValue={vehiculo?.precio_texto ?? "Consultá precio"} className={inputClass} placeholder="Consultá precio" />
+            <p className="mt-1 text-[11px] text-car-muted">Esto lo ve el cliente en la web y el bot.</p>
+          </div>
+          <div>
+            <label className={labelClass}>Precio interno</label>
+            <input name="precio_interno" defaultValue={vehiculo?.precio_interno ?? ""} className={inputClass} placeholder="$33.500.000" />
+            <p className="mt-1 text-[11px] text-car-muted">Solo para el equipo: nunca se publica.</p>
           </div>
           <div>
             <label className={labelClass}>Estado</label>

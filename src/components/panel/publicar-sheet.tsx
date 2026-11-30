@@ -1,9 +1,17 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Copy, ExternalLink, ImageOff, LoaderCircle, Share2, TriangleAlert, X } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, ImageOff, LoaderCircle, Share2, TriangleAlert, X } from "lucide-react";
 import { NEGOCIO } from "@/lib/bot/negocio";
 import { armarAviso, avisoComoTexto, type Plataforma } from "@/lib/publicar/aviso";
-import { bajarFotos, compartirFotos, depsDelNavegador, entregarFotos, fotosDelAuto } from "@/lib/publicar/fotos";
+import {
+  bajarFotos,
+  bajarYDescargarFotos,
+  compartirFotos,
+  depsDelNavegador,
+  descargarFotos,
+  entregarFotos,
+  fotosDelAuto,
+} from "@/lib/publicar/fotos";
 import { PLATAFORMAS } from "@/lib/publicar/plataformas";
 import type { Vehiculo } from "@/lib/types";
 import { LogoPlataforma } from "./logos-plataformas";
@@ -57,6 +65,7 @@ export function PublicarSheet({
   const [edicion, setEdicion] = useState<string | null>(null);
   const [copiado, setCopiado] = useState<string | null>(null);
   const [bajando, setBajando] = useState(false);
+  const [descargando, setDescargando] = useState(false);
   // Las fotos se bajan apenas se abre la hoja: así "Compartir fotos" las manda en el mismo toque, sin esperar la red.
   const [bajadas, setBajadas] = useState<{ clave: string; archivos: File[] } | null>(null);
   const cerrarRef = useRef<HTMLButtonElement>(null);
@@ -122,6 +131,19 @@ export function PublicarSheet({
       else if (r.estado === "error") onToast(r.mensaje, "error");
     } finally {
       setBajando(false);
+    }
+  }
+
+  /** El botón mágico: baja todas las fotos del auto directo a Descargas, sin pasar por el share del celular. */
+  async function alDescargarFotos() {
+    setDescargando(true);
+    try {
+      const listas = bajadas && bajadas.clave === claveFotos ? bajadas.archivos : null;
+      const r = listas ? descargarFotos(listas, depsDelNavegador) : await bajarYDescargarFotos(fotos, nombreAuto, depsDelNavegador);
+      if (r.estado === "descargado") onToast("Fotos descargadas", "ok");
+      else if (r.estado === "error") onToast(r.mensaje, "error");
+    } finally {
+      setDescargando(false);
     }
   }
 
@@ -309,6 +331,15 @@ export function PublicarSheet({
               className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-car-gray2 text-sm font-bold uppercase tracking-wide text-car-white transition active:scale-[0.98] disabled:opacity-40"
             >
               {bajando ? <LoaderCircle size={18} className="animate-spin" /> : <Share2 size={18} />} Compartir fotos
+            </button>
+            <button
+              type="button"
+              data-accion="descargar-fotos"
+              disabled={fotos.length === 0 || descargando}
+              onClick={alDescargarFotos}
+              className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-car-gold/50 bg-car-gold/10 text-sm font-bold uppercase tracking-wide text-car-gold transition active:scale-[0.98] disabled:opacity-40"
+            >
+              {descargando ? <LoaderCircle size={18} className="animate-spin" /> : <Download size={18} />} Descargar todas las fotos
             </button>
           </section>
 

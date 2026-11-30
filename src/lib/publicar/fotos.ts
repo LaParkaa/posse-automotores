@@ -83,6 +83,19 @@ export async function compartirFotos(urls: string[], nombreAuto: string, deps: D
   return entregarFotos(bajadas.archivos, nombreAuto, deps);
 }
 
+/** Descarga todas las fotos ya bajadas, siempre como archivos (sin pasar por el share del navegador). */
+export function descargarFotos(archivos: File[], deps: Pick<DepsFotos, "guardar">): ResultadoFotos {
+  for (const archivo of archivos) deps.guardar(archivo);
+  return { estado: "descargado" };
+}
+
+/** Baja y descarga en un solo paso (cuando las fotos todavía no se bajaron de antemano). */
+export async function bajarYDescargarFotos(urls: string[], nombreAuto: string, deps: DepsFotos): Promise<ResultadoFotos> {
+  const bajadas = await bajarFotos(urls, nombreAuto, deps);
+  if (!bajadas.ok) return { estado: "error", mensaje: bajadas.mensaje };
+  return descargarFotos(bajadas.archivos, deps);
+}
+
 export const depsDelNavegador: DepsFotos = {
   bajar: async (url) => {
     const r = await fetch(url, { mode: "cors" });

@@ -70,7 +70,7 @@ export function StockList({
           No hay vehículos que coincidan.
         </p>
       ) : (
-        <ul className="mt-4 space-y-3">
+        <ul className="mt-4 space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 xl:grid-cols-3">
           {visibles.map((v) => (
             <VehicleRow
               key={v.id}

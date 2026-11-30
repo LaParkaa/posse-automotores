@@ -69,6 +69,9 @@ export default async function AdminVehiculosPage() {
                 <p className="mt-1 font-condensed text-lg font-bold text-car-gold">
                   {v.precio_texto}
                 </p>
+                {v.precio_interno && (
+                  <p className="text-xs text-car-muted">Interno: {v.precio_interno}</p>
+                )}
 
                 <form action={toggleEstado.bind(null, v.id, v.estado)} className="mt-3">
                   <button
