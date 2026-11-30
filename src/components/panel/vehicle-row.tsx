@@ -44,12 +44,24 @@ export function VehicleRow({
           <p className="text-xs text-car-muted">
             {vehiculo.marca} · {vehiculo.anio}
           </p>
-          <p className="font-condensed text-base font-bold text-car-gold">
-            {vehiculo.precio_interno || vehiculo.precio_texto}
-          </p>
-          {vehiculo.precio_interno && vehiculo.precio_interno !== vehiculo.precio_texto && (
-            <p className="truncate text-[11px] text-car-muted">Público: {vehiculo.precio_texto}</p>
-          )}
+          <div className="mt-1 space-y-0.5">
+            <p className="flex items-center gap-1.5">
+              <span className="shrink-0 rounded bg-car-gold/15 px-1.5 py-[1px] text-[10px] font-bold uppercase tracking-wide text-car-gold">
+                Interno
+              </span>
+              <span className="truncate font-condensed text-lg font-black leading-none text-car-gold">
+                {vehiculo.precio_interno || "—"}
+              </span>
+            </p>
+            <p className="flex items-center gap-1.5">
+              <span className="shrink-0 rounded bg-white/10 px-1.5 py-[1px] text-[10px] font-bold uppercase tracking-wide text-car-muted">
+                Público
+              </span>
+              <span className="truncate font-condensed text-sm font-bold leading-none text-car-white/90">
+                {vehiculo.precio_texto}
+              </span>
+            </p>
+          </div>
         </div>
       </div>
 

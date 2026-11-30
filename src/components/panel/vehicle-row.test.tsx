@@ -57,24 +57,30 @@ describe("VehicleRow: botón Publicar aviso", () => {
 });
 
 describe("VehicleRow: precio", () => {
-  it("sin precio interno, muestra el precio público como siempre", () => {
+  it("sin precio interno, muestra Interno en blanco (—) y el público igual", () => {
     const html = renderToStaticMarkup(<VehicleRow vehiculo={auto({ precio_texto: "USD 14.000" })} {...base} />);
+    expect(html).toContain("Interno");
+    expect(html).toContain("—");
+    expect(html).toContain("Público");
     expect(html).toContain("USD 14.000");
-    expect(html).not.toContain("Público:");
   });
 
-  it("con precio interno distinto del público, muestra el interno y aclara cuál es el público", () => {
+  it("con los dos precios cargados, muestra siempre ambos etiquetados", () => {
     const html = renderToStaticMarkup(
       <VehicleRow vehiculo={auto({ precio_texto: "Consultá precio", precio_interno: "$33.500.000" })} {...base} />,
     );
     expect(html).toContain("$33.500.000");
-    expect(html).toContain("Público: Consultá precio");
+    expect(html).toContain("Consultá precio");
+    expect(html).toContain("Interno");
+    expect(html).toContain("Público");
   });
 
-  it("si el interno coincide con el público, no lo repite", () => {
+  it("si el interno coincide con el público, igual muestra las dos etiquetas", () => {
     const html = renderToStaticMarkup(
       <VehicleRow vehiculo={auto({ precio_texto: "$58.000.000", precio_interno: "$58.000.000" })} {...base} />,
     );
-    expect(html).not.toContain("Público:");
+    expect(html).toContain("Interno");
+    expect(html).toContain("Público");
+    expect([...html.matchAll(/\$58\.000\.000/g)]).toHaveLength(2);
   });
 });
