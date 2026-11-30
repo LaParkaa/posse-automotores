@@ -44,7 +44,12 @@ export function VehicleRow({
           <p className="text-xs text-car-muted">
             {vehiculo.marca} · {vehiculo.anio}
           </p>
-          <p className="font-condensed text-base font-bold text-car-gold">{vehiculo.precio_texto}</p>
+          <p className="font-condensed text-base font-bold text-car-gold">
+            {vehiculo.precio_interno || vehiculo.precio_texto}
+          </p>
+          {vehiculo.precio_interno && vehiculo.precio_interno !== vehiculo.precio_texto && (
+            <p className="truncate text-[11px] text-car-muted">Público: {vehiculo.precio_texto}</p>
+          )}
         </div>
       </div>
 

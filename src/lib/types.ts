@@ -14,6 +14,8 @@ export type Vehiculo = {
   tipo: string | null;
   descripcion: string | null;
   precio_texto: string;
+  /** Precio real que maneja el equipo, solo para el panel admin: no se publica ni lo ve el cliente ni el bot. */
+  precio_interno?: string | null;
   cover_image_url: string | null;
   imagenes: string[];
   videos: string[];

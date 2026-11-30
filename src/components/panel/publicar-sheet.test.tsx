@@ -37,6 +37,7 @@ function auto(over: Partial<Vehiculo> = {}): Vehiculo {
 
 const props = { onCerrar: () => {}, onToast: () => {} };
 const botonDeFotos = (html: string) => /<button[^>]*data-accion="compartir-fotos"[^>]*>/.exec(html)?.[0] ?? "";
+const botonDeDescargar = (html: string) => /<button[^>]*data-accion="descargar-fotos"[^>]*>/.exec(html)?.[0] ?? "";
 
 describe("PublicarSheet", () => {
   it("muestra las dos plataformas con su logo, el aviso armado y las fotos", () => {
@@ -50,12 +51,15 @@ describe("PublicarSheet", () => {
     expect(html).toContain("Versión");
     expect(html).toContain("Compartir fotos");
     expect(botonDeFotos(html)).not.toContain('disabled=""');
+    expect(html).toContain("Descargar todas las fotos");
+    expect(botonDeDescargar(html)).not.toContain('disabled=""');
   });
 
-  it("sin fotos lo dice y deja el botón de compartir deshabilitado", () => {
+  it("sin fotos lo dice y deja los botones de compartir y descargar deshabilitados", () => {
     const html = renderToStaticMarkup(<PublicarSheet vehiculo={auto({ cover_image_url: null, imagenes: [] })} {...props} />);
     expect(html).toContain("Sin fotos");
     expect(botonDeFotos(html)).toContain('disabled=""');
+    expect(botonDeDescargar(html)).toContain('disabled=""');
   });
 
   it("el botón de abajo abre la plataforma elegida (arranca en Mercado Libre)", () => {

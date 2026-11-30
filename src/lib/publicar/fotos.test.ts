@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { bajarFotos, compartirFotos, entregarFotos, fotosDelAuto, nombreArchivoFoto, type DepsFotos } from "./fotos";
+import {
+  bajarFotos,
+  bajarYDescargarFotos,
+  compartirFotos,
+  descargarFotos,
+  entregarFotos,
+  fotosDelAuto,
+  nombreArchivoFoto,
+  type DepsFotos,
+} from "./fotos";
 import { PLATAFORMAS } from "./plataformas";
 
 describe("fotosDelAuto", () => {
@@ -133,6 +142,31 @@ describe("bajarFotos y entregarFotos (para compartir con la fotos ya bajadas)", 
       },
     });
     expect(await entregarFotos(archivos, "Fiat Cronos", cancela.base)).toEqual({ estado: "cancelado" });
+  });
+});
+
+describe("descargarFotos y bajarYDescargarFotos (el botón mágico: siempre descarga, nunca comparte)", () => {
+  it("descargarFotos guarda cada archivo aunque el navegador pueda compartir", () => {
+    const { base, llamadas } = deps({ puedeCompartir: () => true });
+    const archivos = [new File(["x"], "a.jpg"), new File(["y"], "b.jpg")];
+    expect(descargarFotos(archivos, base)).toEqual({ estado: "descargado" });
+    expect(llamadas.guardar).toEqual(archivos);
+    expect(llamadas.compartir).toHaveLength(0);
+  });
+
+  it("bajarYDescargarFotos baja las fotos de las URLs y las guarda", async () => {
+    const { base, llamadas } = deps();
+    expect(await bajarYDescargarFotos(URLS, "Fiat Cronos", base)).toEqual({ estado: "descargado" });
+    expect(llamadas.guardar.map((f) => f.name)).toEqual(["fiat-cronos-1.jpg", "fiat-cronos-2.jpg"]);
+  });
+
+  it("bajarYDescargarFotos devuelve un error si no se pudo bajar alguna foto", async () => {
+    const { base } = deps({
+      bajar: async () => {
+        throw new Error("CORS");
+      },
+    });
+    expect((await bajarYDescargarFotos(URLS, "Fiat Cronos", base)).estado).toBe("error");
   });
 });
 

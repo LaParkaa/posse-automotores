@@ -134,11 +134,11 @@ export function PanelInicio({
             {grupo.titulo}
             <span className="h-px flex-1 bg-gradient-to-r from-car-gold/30 to-transparent" aria-hidden />
           </h2>
-          <ul className="grid grid-cols-2 gap-3">
+          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {grupo.secciones.map((s, i) => {
               orden += 1;
               const ancha = grupo.secciones.length % 2 === 1 && i === grupo.secciones.length - 1;
-              const clases = `aparecer ${ancha ? "col-span-2" : ""}`;
+              const clases = `aparecer ${ancha ? "col-span-2 lg:col-span-1" : ""}`;
               const estilo = { "--i": orden + 1 } as CSSProperties;
               return (
                 <li key={s.titulo} className={clases} style={estilo}>

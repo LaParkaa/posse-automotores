@@ -158,7 +158,7 @@ export function LlavesView({
       ) : visibles.length === 0 ? (
         <Vacio titulo="No hay llaves que coincidan" texto="Probá con otra marca, modelo o patente." />
       ) : (
-        <ul className="grid grid-cols-2 gap-3">
+        <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {visibles.map((v) => (
             <LlaveCard key={v.id} vehiculo={v} onAbrir={() => setAbiertoId(v.id)} />
           ))}
