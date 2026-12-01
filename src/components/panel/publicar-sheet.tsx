@@ -13,6 +13,7 @@ import {
   fotosDelAuto,
 } from "@/lib/publicar/fotos";
 import { PLATAFORMAS } from "@/lib/publicar/plataformas";
+import { preguntasFrecuentes } from "@/lib/publicar/preguntas-frecuentes";
 import type { Vehiculo } from "@/lib/types";
 import { LogoPlataforma } from "./logos-plataformas";
 
@@ -111,6 +112,7 @@ export function PublicarSheet({
   const marca = PLATAFORMAS[plataforma];
   // El origin del sitio donde se esta viendo el panel (preview o producción): así el link sirve en cualquiera.
   const linkChat = typeof window !== "undefined" ? `${window.location.origin}/marketplace/${vehiculo.slug}` : "";
+  const preguntas = preguntasFrecuentes(vehiculo, NEGOCIO, linkChat);
 
   async function copiar(clave: string, texto: string, nombre: string) {
     if (await escribirPortapapeles(texto)) {
@@ -293,6 +295,30 @@ export function PublicarSheet({
                     className="flex size-11 shrink-0 items-center justify-center rounded-full text-car-muted active:bg-white/10"
                   >
                     {icono(d.etiqueta)}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* Preguntas frecuentes: la respuesta ya armada con los datos de este auto, siempre con el link del chat
+              al final, asi la charla sigue con el asistente aunque arranque con una respuesta puntual. */}
+          <section className="mt-4" aria-label="Preguntas frecuentes">
+            <h3 className="text-xs font-bold uppercase tracking-wide text-car-muted">Preguntas frecuentes</h3>
+            <ul className="mt-1 divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-car-gray2">
+              {preguntas.map((p) => (
+                <li key={p.pregunta} className="flex items-start gap-2 p-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-car-white">{p.pregunta}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-car-muted [overflow-wrap:anywhere]">{p.respuesta}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => copiar(p.pregunta, p.respuesta, p.pregunta)}
+                    aria-label={`Copiar respuesta a ${p.pregunta}`}
+                    className={BOTON_COPIAR}
+                  >
+                    {icono(p.pregunta)}
                   </button>
                 </li>
               ))}
