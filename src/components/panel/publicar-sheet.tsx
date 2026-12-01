@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Copy, Download, ExternalLink, ImageOff, LoaderCircle, Share2, TriangleAlert, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Check, Copy, Download, ExternalLink, ImageOff, LoaderCircle, MessageCircle, Share2, TriangleAlert, X } from "lucide-react";
 import { NEGOCIO } from "@/lib/bot/negocio";
 import { armarAviso, avisoComoTexto, type Plataforma } from "@/lib/publicar/aviso";
 import {
@@ -13,6 +13,7 @@ import {
   fotosDelAuto,
 } from "@/lib/publicar/fotos";
 import { PLATAFORMAS } from "@/lib/publicar/plataformas";
+import { preguntasFrecuentes } from "@/lib/publicar/preguntas-frecuentes";
 import type { Vehiculo } from "@/lib/types";
 import { LogoPlataforma } from "./logos-plataformas";
 
@@ -109,6 +110,9 @@ export function PublicarSheet({
 
   const descripcion = edicion ?? aviso.descripcion;
   const marca = PLATAFORMAS[plataforma];
+  // El origin del sitio donde se esta viendo el panel (preview o producción): así el link sirve en cualquiera.
+  const linkChat = typeof window !== "undefined" ? `${window.location.origin}/marketplace/${vehiculo.slug}` : "";
+  const preguntas = preguntasFrecuentes(vehiculo, NEGOCIO, linkChat);
 
   async function copiar(clave: string, texto: string, nombre: string) {
     if (await escribirPortapapeles(texto)) {
@@ -153,7 +157,8 @@ export function PublicarSheet({
     setEdicion(null);
   }
 
-  const icono = (clave: string) => (copiado === clave ? <Check size={18} className="text-emerald-400" /> : <Copy size={18} />);
+  const icono = (clave: string, porDefecto: ReactNode = <Copy size={18} />) =>
+    copiado === clave ? <Check size={18} className="text-emerald-400" /> : porDefecto;
 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={`Publicar ${vehiculo.nombre}`}>
@@ -211,6 +216,25 @@ export function PublicarSheet({
             })}
           </div>
 
+          {/* Link del chat: solo para Marketplace, donde no se puede automatizar nada (hay que mandarlo a mano). */}
+          {plataforma === "marketplace" && (
+            <section className="mt-4 rounded-xl border border-car-gold/40 bg-car-gold/10 p-3" aria-label="Link del chat para Marketplace">
+              <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-car-gold">
+                <MessageCircle size={16} /> Link para contestar por Messenger
+              </h3>
+              <p className="mt-1 text-xs text-car-muted">
+                Pegalo cuando te pregunten "¿sigue disponible?": el asistente le sigue la charla solo, con este auto ya cargado.
+              </p>
+              <button
+                type="button"
+                onClick={() => copiar("link-chat", linkChat, "Link del chat")}
+                className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-car-gold font-condensed text-base font-black italic uppercase tracking-wide text-car-black transition active:scale-[0.98]"
+              >
+                {copiado === "link-chat" ? <Check size={18} /> : <Copy size={18} />} Copiar link del chat
+              </button>
+            </section>
+          )}
+
           {/* Título */}
           <section className="mt-5" aria-label="Título">
             <div className="flex items-center justify-between gap-2">
@@ -262,8 +286,8 @@ export function PublicarSheet({
             <h3 className="text-xs font-bold uppercase tracking-wide text-car-muted">Datos del formulario</h3>
             <ul className="mt-1 divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-car-gray2">
               {aviso.datos.map((d) => (
-                <li key={d.etiqueta} className="flex items-center gap-2 py-1 pl-3 pr-1">
-                  <span className="w-28 shrink-0 text-xs text-car-muted">{d.etiqueta}</span>
+                <li key={d.etiqueta} className="flex items-center gap-1 py-1 pl-3 pr-1">
+                  <span className="w-24 shrink-0 text-xs text-car-muted">{d.etiqueta}</span>
                   <span className="min-w-0 flex-1 truncate text-sm font-semibold text-car-white">{d.valor}</span>
                   <button
                     type="button"
@@ -272,6 +296,54 @@ export function PublicarSheet({
                     className="flex size-11 shrink-0 items-center justify-center rounded-full text-car-muted active:bg-white/10"
                   >
                     {icono(d.etiqueta)}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      copiar(
+                        `${d.etiqueta}-link`,
+                        `${d.etiqueta}: ${d.valor}. Te dejo el link con más info: ${linkChat}`,
+                        `${d.etiqueta} con link`,
+                      )
+                    }
+                    aria-label={`Copiar ${d.etiqueta} con el link del chat`}
+                    title={`Copiar "${d.etiqueta}" con el link del chat`}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-full text-car-gold active:bg-white/10"
+                  >
+                    {icono(`${d.etiqueta}-link`, <MessageCircle size={18} />)}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* Preguntas frecuentes: la respuesta ya armada con los datos de este auto. Un boton la copia sola (para
+              seguir contestando ahi mismo, en Messenger) y el otro le suma el link del chat con el asistente. */}
+          <section className="mt-4" aria-label="Preguntas frecuentes">
+            <h3 className="text-xs font-bold uppercase tracking-wide text-car-muted">Preguntas frecuentes</h3>
+            <ul className="mt-1 divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-car-gray2">
+              {preguntas.map((p) => (
+                <li key={p.pregunta} className="flex items-start gap-1 p-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-car-white">{p.pregunta}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-car-muted [overflow-wrap:anywhere]">{p.respuesta}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => copiar(p.pregunta, p.respuesta, p.pregunta)}
+                    aria-label={`Copiar respuesta a ${p.pregunta}`}
+                    className={BOTON_COPIAR}
+                  >
+                    {icono(p.pregunta)}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => copiar(`${p.pregunta}-link`, p.respuestaConLink, `${p.pregunta} con link`)}
+                    aria-label={`Copiar respuesta a ${p.pregunta} con el link del chat`}
+                    title={`Copiar "${p.pregunta}" con el link del chat`}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-full text-car-gold active:bg-white/10"
+                  >
+                    {icono(`${p.pregunta}-link`, <MessageCircle size={18} />)}
                   </button>
                 </li>
               ))}
