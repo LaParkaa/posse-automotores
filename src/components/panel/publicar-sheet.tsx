@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Copy, Download, ExternalLink, ImageOff, LoaderCircle, Share2, TriangleAlert, X } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, ImageOff, LoaderCircle, MessageCircle, Share2, TriangleAlert, X } from "lucide-react";
 import { NEGOCIO } from "@/lib/bot/negocio";
 import { armarAviso, avisoComoTexto, type Plataforma } from "@/lib/publicar/aviso";
 import {
@@ -109,6 +109,8 @@ export function PublicarSheet({
 
   const descripcion = edicion ?? aviso.descripcion;
   const marca = PLATAFORMAS[plataforma];
+  // El origin del sitio donde se esta viendo el panel (preview o producción): así el link sirve en cualquiera.
+  const linkChat = typeof window !== "undefined" ? `${window.location.origin}/marketplace/${vehiculo.slug}` : "";
 
   async function copiar(clave: string, texto: string, nombre: string) {
     if (await escribirPortapapeles(texto)) {
@@ -210,6 +212,25 @@ export function PublicarSheet({
               );
             })}
           </div>
+
+          {/* Link del chat: solo para Marketplace, donde no se puede automatizar nada (hay que mandarlo a mano). */}
+          {plataforma === "marketplace" && (
+            <section className="mt-4 rounded-xl border border-car-gold/40 bg-car-gold/10 p-3" aria-label="Link del chat para Marketplace">
+              <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-car-gold">
+                <MessageCircle size={16} /> Link para contestar por Messenger
+              </h3>
+              <p className="mt-1 text-xs text-car-muted">
+                Pegalo cuando te pregunten "¿sigue disponible?": el asistente le sigue la charla solo, con este auto ya cargado.
+              </p>
+              <button
+                type="button"
+                onClick={() => copiar("link-chat", linkChat, "Link del chat")}
+                className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-car-gold font-condensed text-base font-black italic uppercase tracking-wide text-car-black transition active:scale-[0.98]"
+              >
+                {copiado === "link-chat" ? <Check size={18} /> : <Copy size={18} />} Copiar link del chat
+              </button>
+            </section>
+          )}
 
           {/* Título */}
           <section className="mt-5" aria-label="Título">
