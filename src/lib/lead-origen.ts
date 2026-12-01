@@ -2,5 +2,6 @@
 export function origenDeLead(origen: string | null | undefined): string {
   if (origen === "instagram") return "Instagram";
   if (origen === "web") return "Página web";
+  if (origen === "facebook") return "Facebook";
   return "WhatsApp";
 }
