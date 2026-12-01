@@ -317,13 +317,13 @@ export function PublicarSheet({
             </ul>
           </section>
 
-          {/* Preguntas frecuentes: la respuesta ya armada con los datos de este auto, siempre con el link del chat
-              al final, asi la charla sigue con el asistente aunque arranque con una respuesta puntual. */}
+          {/* Preguntas frecuentes: la respuesta ya armada con los datos de este auto. Un boton la copia sola (para
+              seguir contestando ahi mismo, en Messenger) y el otro le suma el link del chat con el asistente. */}
           <section className="mt-4" aria-label="Preguntas frecuentes">
             <h3 className="text-xs font-bold uppercase tracking-wide text-car-muted">Preguntas frecuentes</h3>
             <ul className="mt-1 divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-car-gray2">
               {preguntas.map((p) => (
-                <li key={p.pregunta} className="flex items-start gap-2 p-3">
+                <li key={p.pregunta} className="flex items-start gap-1 p-3">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-car-white">{p.pregunta}</p>
                     <p className="mt-0.5 text-xs leading-relaxed text-car-muted [overflow-wrap:anywhere]">{p.respuesta}</p>
@@ -335,6 +335,15 @@ export function PublicarSheet({
                     className={BOTON_COPIAR}
                   >
                     {icono(p.pregunta)}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => copiar(`${p.pregunta}-link`, p.respuestaConLink, `${p.pregunta} con link`)}
+                    aria-label={`Copiar respuesta a ${p.pregunta} con el link del chat`}
+                    title={`Copiar "${p.pregunta}" con el link del chat`}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-full text-car-gold active:bg-white/10"
+                  >
+                    {icono(`${p.pregunta}-link`, <MessageCircle size={18} />)}
                   </button>
                 </li>
               ))}

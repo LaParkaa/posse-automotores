@@ -19,26 +19,28 @@ const NEGOCIO = {
 const LINK = "https://posse-automotores.vercel.app/marketplace/peugeot-2008-2019";
 
 describe("preguntasFrecuentes", () => {
-  it("arma una respuesta por pregunta, todas terminando con el link del chat", () => {
+  it("cada pregunta tiene una respuesta sola y otra con el link al final", () => {
     const lista = preguntasFrecuentes(VEHICULO, NEGOCIO, LINK);
 
     expect(lista.length).toBeGreaterThanOrEqual(6);
-    for (const { respuesta } of lista) expect(respuesta).toContain(LINK);
+    for (const { respuesta, respuestaConLink } of lista) {
+      expect(respuesta).not.toContain(LINK);
+      expect(respuestaConLink).toContain(LINK);
+      expect(respuestaConLink.startsWith(respuesta)).toBe(true);
+    }
   });
 
   it("dice los km y el motor del auto", () => {
     const lista = preguntasFrecuentes(VEHICULO, NEGOCIO, LINK);
 
     expect(lista.find((p) => p.pregunta.includes("km"))?.respuesta).toContain("118.000 km");
-    expect(lista.find((p) => p.pregunta.includes("motor"))?.respuesta).toContain("Nafta, motor 1.6");
+    expect(lista.find((p) => p.pregunta.includes("motor"))?.respuesta).toBe("Anda a Nafta, motor 1.6");
   });
 
   it("sin motor cargado, no lo menciona", () => {
     const lista = preguntasFrecuentes({ ...VEHICULO, motor: null }, NEGOCIO, LINK);
 
-    expect(lista.find((p) => p.pregunta.includes("motor"))?.respuesta).toBe(
-      `Anda a Nafta. Te paso el link con todos los datos: ${LINK}`,
-    );
+    expect(lista.find((p) => p.pregunta.includes("motor"))?.respuesta).toBe("Anda a Nafta");
   });
 
   it("dice si sigue disponible, reservado o vendido según el estado", () => {
@@ -53,14 +55,16 @@ describe("preguntasFrecuentes", () => {
     expect(disponible?.respuesta).toMatch(/sigue disponible/i);
     expect(reservado?.respuesta).toMatch(/reservado/i);
     expect(vendido?.respuesta).toMatch(/se vendió/i);
+    expect(reservado?.respuestaConLink).toContain(LINK);
+    expect(vendido?.respuestaConLink).toContain(LINK);
   });
 
   it("usa los textos del negocio para financiación, permutas y garantía", () => {
     const lista = preguntasFrecuentes(VEHICULO, NEGOCIO, LINK);
 
-    expect(lista.find((p) => p.pregunta.includes("financiación"))?.respuesta).toContain(NEGOCIO.financiacion);
-    expect(lista.find((p) => p.pregunta.includes("usado"))?.respuesta).toContain(NEGOCIO.permutas);
-    expect(lista.find((p) => p.pregunta.includes("garantía"))?.respuesta).toContain(NEGOCIO.garantia);
+    expect(lista.find((p) => p.pregunta.includes("financiación"))?.respuesta).toBe(NEGOCIO.financiacion);
+    expect(lista.find((p) => p.pregunta.includes("usado"))?.respuesta).toBe(NEGOCIO.permutas);
+    expect(lista.find((p) => p.pregunta.includes("garantía"))?.respuesta).toBe(NEGOCIO.garantia);
     expect(lista.find((p) => p.pregunta.includes("ubicados"))?.respuesta).toContain(NEGOCIO.ciudad);
   });
 });
