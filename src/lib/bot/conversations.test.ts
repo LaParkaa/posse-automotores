@@ -41,6 +41,16 @@ describe("reclamarMensaje", () => {
 
     await expect(reclamarMensaje(db, "123", "mid.abc", "Hola")).rejects.toThrow(/caido/);
   });
+
+  it("etiqueta el canal facebook; instagram (el de siempre) no agrega la columna", async () => {
+    const { db: dbFb, insertados: insertadosFb } = dbConInsert({ error: null });
+    await reclamarMensaje(dbFb, "123", "mid.abc", "Hola", "facebook");
+    expect(insertadosFb).toEqual([{ mid: "mid.abc", ig_user_id: "123", role: "user", content: "Hola", canal: "facebook" }]);
+
+    const { db: dbIg, insertados: insertadosIg } = dbConInsert({ error: null });
+    await reclamarMensaje(dbIg, "123", "mid.abc", "Hola", "instagram");
+    expect(insertadosIg).toEqual([{ mid: "mid.abc", ig_user_id: "123", role: "user", content: "Hola" }]);
+  });
 });
 
 describe("guardarSalida", () => {
@@ -92,6 +102,14 @@ describe("guardarSalida", () => {
     const { db } = dbConInsert({ message: "caido" });
 
     await expect(guardarSalida(db, "123", [{ texto: "x", mid: null }])).rejects.toThrow(/caido/);
+  });
+
+  it("etiqueta el canal facebook; instagram (el de siempre) no agrega la columna", async () => {
+    const { db, insertados } = dbConInsert();
+
+    await guardarSalida(db, "123", [{ texto: "Hola!", mid: "mid.1" }], "facebook");
+
+    expect(insertados).toEqual([[{ ig_user_id: "123", role: "assistant", content: "Hola!", mid: "mid.1", canal: "facebook" }]]);
   });
 });
 

@@ -25,7 +25,8 @@ export default async function ChatPage({
   await requireAdminSession();
   const { id } = await params;
   const { canal } = await searchParams;
-  if (canalDeUrl(canal) === "web") return <ChatWeb id={id} />;
+  const canalResuelto = canalDeUrl(canal);
+  if (canalResuelto === "web") return <ChatWeb id={id} />;
   if (!ID_INSTAGRAM.test(id)) notFound();
 
   const db = createAdminSupabaseClient();
@@ -43,10 +44,12 @@ export default async function ChatPage({
   const nombre = nombreDeConversacion(id, perfil);
   const noEntendidos = mensajes.filter((m) => m.role === "user" && m.nota === "no_entendido").length;
   const postulo = mensajes.some((m) => m.role === "assistant" && esCierrePostulacion(m.content));
+  const nombreCanal = canalResuelto === "facebook" ? "Facebook" : "Instagram";
+  const backHref = canalResuelto === "facebook" ? "/admin/conversaciones?canal=facebook" : "/admin/conversaciones";
 
   return (
     <AdminShell>
-      <Link href="/admin/conversaciones" className="text-sm font-semibold text-car-gold underline">
+      <Link href={backHref} className="text-sm font-semibold text-car-gold underline">
         ← Todas las conversaciones
       </Link>
 
@@ -67,13 +70,13 @@ export default async function ChatPage({
         </div>
       </div>
 
-      <EnviarCardAuto igUserId={id} autos={enVenta} />
+      <EnviarCardAuto igUserId={id} autos={enVenta} canal={canalResuelto === "facebook" ? "facebook" : "instagram"} />
 
       <div className="rounded-lg border border-white/10 bg-car-black p-4 sm:p-6">
-        <ChatConversacion mensajes={mensajes} />
+        <ChatConversacion mensajes={mensajes} canal={canalResuelto === "facebook" ? "facebook" : undefined} />
       </div>
       <p className="mt-4 text-xs leading-5 text-car-muted">
-        Lo que Marcos escribe a mano desde Instagram no se guarda acá: si contestó, esa parte no aparece.
+        Lo que Marcos escribe a mano desde {nombreCanal} no se guarda acá: si contestó, esa parte no aparece.
       </p>
     </AdminShell>
   );

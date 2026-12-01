@@ -61,6 +61,24 @@ export function buildWhatsAppUrlWeb(
   );
 }
 
+/**
+ * Link de WhatsApp para el cierre desde Facebook (Marketplace incluido). Misma idea que el de
+ * Instagram: el mensaje dice de donde viene y por que auto.
+ */
+export function buildWhatsAppUrlFacebook(
+  vehiculo: Pick<Vehiculo, "nombre" | "tipo"> | null,
+): string {
+  const base = `https://wa.me/${WHATSAPP_LOCAL}?text=`;
+  if (!vehiculo) {
+    return base + encodeURIComponent("Hola, te escribo desde Facebook. Quiero consultar por un vehículo.");
+  }
+  const articulo = vehiculo.tipo === "Moto" ? "la" : "el";
+  return (
+    base +
+    encodeURIComponent(`Hola, te escribo desde Facebook. Me interesa ${articulo} ${vehiculo.nombre}. ¿Sigue disponible?`)
+  );
+}
+
 // Instagram acepta botones con links de hasta unos 2000 caracteres: se deja margen.
 const MAX_URL_POSTULACION = 1700;
 const LARGO_RESPUESTA_INICIAL = 160;

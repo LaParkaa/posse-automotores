@@ -1,10 +1,16 @@
-import { buildWhatsAppUrlInstagram, buildWhatsAppUrlWeb, buildWhatsAppUrlPostulacion, type DatosPostulacionMensaje } from "../utils";
+import {
+  buildWhatsAppUrlFacebook,
+  buildWhatsAppUrlInstagram,
+  buildWhatsAppUrlWeb,
+  buildWhatsAppUrlPostulacion,
+  type DatosPostulacionMensaje,
+} from "../utils";
 import type { Negocio } from "./negocio";
 import { descripcionDelUsado, type UsadoDelCliente } from "./nlu/usado";
 import type { Boton, Perfil, Tarjeta, VehiculoCatalogo } from "./types";
 
 /** Por donde escribe el cliente: cambia solo el origen que dice el mensaje de WhatsApp y los textos que lo nombran. */
-export type Canal = "instagram" | "web";
+export type Canal = "instagram" | "web" | "facebook";
 
 export type Contexto = { negocio: Negocio; siteUrl: string; canal?: Canal };
 
@@ -102,12 +108,11 @@ export function datosVehiculo(v: VehiculoCatalogo): string {
     .join(" · ");
 }
 
-/** Boton que abre el WhatsApp de la secretaria con el mensaje del auto (origen Instagram, o la web si `canal` es "web"). */
+/** Boton que abre el WhatsApp de la secretaria con el mensaje del auto (origen Instagram, Facebook o la web). */
 export function botonContacto(v: VehiculoCatalogo | null, negocio: Negocio, canal?: Canal): Boton {
-  return {
-    titulo: recortar(`Hablar con ${negocio.secretaria}`, MAX_BOTON),
-    url: canal === "web" ? buildWhatsAppUrlWeb(v) : buildWhatsAppUrlInstagram(v),
-  };
+  const url =
+    canal === "web" ? buildWhatsAppUrlWeb(v) : canal === "facebook" ? buildWhatsAppUrlFacebook(v) : buildWhatsAppUrlInstagram(v);
+  return { titulo: recortar(`Hablar con ${negocio.secretaria}`, MAX_BOTON), url };
 }
 
 /**
