@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Check, Copy, Download, ExternalLink, ImageOff, LoaderCircle, MessageCircle, Share2, TriangleAlert, X } from "lucide-react";
 import { NEGOCIO } from "@/lib/bot/negocio";
 import { armarAviso, avisoComoTexto, type Plataforma } from "@/lib/publicar/aviso";
@@ -157,7 +157,8 @@ export function PublicarSheet({
     setEdicion(null);
   }
 
-  const icono = (clave: string) => (copiado === clave ? <Check size={18} className="text-emerald-400" /> : <Copy size={18} />);
+  const icono = (clave: string, porDefecto: ReactNode = <Copy size={18} />) =>
+    copiado === clave ? <Check size={18} className="text-emerald-400" /> : porDefecto;
 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={`Publicar ${vehiculo.nombre}`}>
@@ -285,8 +286,8 @@ export function PublicarSheet({
             <h3 className="text-xs font-bold uppercase tracking-wide text-car-muted">Datos del formulario</h3>
             <ul className="mt-1 divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-car-gray2">
               {aviso.datos.map((d) => (
-                <li key={d.etiqueta} className="flex items-center gap-2 py-1 pl-3 pr-1">
-                  <span className="w-28 shrink-0 text-xs text-car-muted">{d.etiqueta}</span>
+                <li key={d.etiqueta} className="flex items-center gap-1 py-1 pl-3 pr-1">
+                  <span className="w-24 shrink-0 text-xs text-car-muted">{d.etiqueta}</span>
                   <span className="min-w-0 flex-1 truncate text-sm font-semibold text-car-white">{d.valor}</span>
                   <button
                     type="button"
@@ -295,6 +296,21 @@ export function PublicarSheet({
                     className="flex size-11 shrink-0 items-center justify-center rounded-full text-car-muted active:bg-white/10"
                   >
                     {icono(d.etiqueta)}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      copiar(
+                        `${d.etiqueta}-link`,
+                        `${d.etiqueta}: ${d.valor}. Te dejo el link con más info: ${linkChat}`,
+                        `${d.etiqueta} con link`,
+                      )
+                    }
+                    aria-label={`Copiar ${d.etiqueta} con el link del chat`}
+                    title={`Copiar "${d.etiqueta}" con el link del chat`}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-full text-car-gold active:bg-white/10"
+                  >
+                    {icono(`${d.etiqueta}-link`, <MessageCircle size={18} />)}
                   </button>
                 </li>
               ))}
