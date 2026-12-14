@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desafío Navideño Posse</title>
+<meta name="claude:search" content="Juego de preguntas de una concesionaria de autos: seis preguntas sobre unidades reales (kilómetros, año, caja, color) con foto de cada auto. Al final una tarjeta para raspar revela el premio y un código para reclamarlo por WhatsApp. Estética de cartel de concesionaria: asfalto oscuro, rojo y amarillo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juego de feria, rápido y canchero, en voseo.
+   IDEA: el cartel de "precio/oferta" de la vidriera de una agencia, con su tarjeta para raspar.
+   NAVIDAD: noche verde pino, guirnalda de luces arriba, nieve suave; el premio viene envuelto en papel de regalo que se raspa.
+   PICTURE: la foto del auto grande dentro de una tarjeta, con la pregunta pegada como cartel.
+   COLOUR+TYPE: asfalto #14161a, rojo Posse #D7141A, amarillo #FFD400; Anton para títulos, Inter para texto.
+   LAYOUT: una columna centrada de 520px máx; barra de progreso arriba; botones grandes de respuesta. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f1e6,#0e2219);--card:light-dark(#ffffff,#163326);--ink:light-dark(#13251c,#f6f1e7);--mut:light-dark(#56635b,#a9bcb0);--red:#D7141A;--yel:#FFD400;--gold:#e3b04b;--ok:#1d9a4e;--line:light-dark(#e2d8c7,#24493a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);min-height:100%}
+body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(circle at 20% 0,light-dark(#fff,#1a3d2c),transparent 60%);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.brand{font-family:Anton,Impact,sans-serif;font-size:22px}.brand b{color:var(--red);font-weight:400}
+.step{font-weight:800;font-size:14px;color:var(--mut)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:16px}.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .35s}
+.card{background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgb(0 0 0/.18)}
+.ph{position:relative;aspect-ratio:4/5;background:#000}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter .6s}
+.ph img.gray{filter:grayscale(1) contrast(1.1)}
+.tag{position:absolute;left:14px;bottom:14px;right:14px}
+.tag .m{display:inline-block;background:var(--red);color:#fff;font-family:Anton,Impact,sans-serif;font-size:30px;padding:4px 12px;border-radius:6px}
+.tag .s{display:inline-block;margin-top:6px;background:var(--yel);color:#111;font-weight:800;font-size:15px;padding:3px 10px;border-radius:5px}
+.q{padding:18px 18px 6px}.q h2{font-size:34px}
+.opts{display:grid;gap:10px;padding:12px 18px 20px}
+.opt{min-height:56px;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:14px;font-weight:800;font-size:18px;text-align:left;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;transition:transform .15s,border-color .2s,background .2s}
+.opt:hover:not(:disabled){border-color:var(--ink);transform:translateY(-1px)}
+.opt:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opt.bad{background:var(--red);border-color:var(--red);color:#fff}
+.opt:disabled{cursor:default}
+.fact{margin:0 18px 18px;padding:12px 14px;border-radius:12px;background:light-dark(#fff7cc,#2a2610);font-size:15px;display:none}
+.next{display:none;margin:0 18px 20px;width:calc(100% - 36px);min-height:54px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:800;font-size:17px}
+</style>
+<style>
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(2px 2px at 20px 30px,#fff8,transparent),radial-gradient(2px 2px at 120px 90px,#fff6,transparent),radial-gradient(3px 3px at 220px 160px,#fff7,transparent),radial-gradient(2px 2px at 60px 210px,#fff5,transparent),radial-gradient(2px 2px at 300px 60px,#fff6,transparent);background-size:340px 260px;animation:sn 14s linear infinite;opacity:light-dark(.0,1)}
+:root[data-theme=light] .snow{opacity:0}
+@keyframes sn{to{background-position:0 260px}}
+.lights{position:relative;z-index:1;height:46px;max-width:560px;margin:0 auto}
+.lights svg{width:100%;height:100%}
+.lights circle{animation:tw 1.6s ease-in-out infinite alternate}
+.lights circle:nth-child(odd){animation-delay:.8s}
+@keyframes tw{from{opacity:.45}to{opacity:1}}
+.wrap{position:relative;z-index:1}
+.xmas{display:inline-flex;align-items:center;gap:6px;background:var(--ok);color:#fff;font-weight:800;font-size:13px;padding:4px 10px;border-radius:99px}
+</style>
+<div class="snow" aria-hidden="true"></div>
+<div class="lights" aria-hidden="true"><svg viewBox="0 0 560 46" preserveAspectRatio="none"><path d="M0 6 Q70 34 140 10 T280 10 T420 10 T560 6" fill="none" stroke="light-dark(#2d4a3a,#6f8f7c)" stroke-width="2"/><g id="bulbs"></g></svg></div>
+<main class="wrap" id="app">
+  <div class="top"><div class="brand">Posse <b>Automotores</b></div><div class="step" id="step"></div></div>
+  <div class="bar"><i id="bar"></i></div>
+  <section id="view"></section>
+</main>
+
+<style>
+.intro h1{font-size:52px;margin:10px 0 8px}.intro h1 span{color:var(--red)}
+.intro p{color:var(--mut);margin:0 0 16px;font-size:17px}
+.go{min-height:58px;width:100%;border:0;border-radius:14px;background:var(--red) repeating-linear-gradient(135deg,#0000 0 14px,#fff2 14px 22px);color:#fff;font-family:Anton,Impact,sans-serif;font-size:24px;letter-spacing:.02em}
+.prizes{display:grid;gap:8px;margin:18px 0}
+.prizes div{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:600}
+.prizes b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;text-align:right}
+.prizes span{flex:none}
+.small{font-size:13px;color:var(--mut)}
+.end h1{font-size:46px;margin:8px 0 4px}
+.score{font-family:Anton,Impact,sans-serif;font-size:92px;line-height:1;color:var(--red)}
+.scratch{position:relative;margin:16px 0;border-radius:18px;overflow:hidden;aspect-ratio:16/9;background:var(--yel) radial-gradient(circle at 50% 40%,#fff6,transparent 70%);color:#111;display:grid;place-items:center;text-align:center;padding:14px}
+.scratch .pz{font-family:Anton,Impact,sans-serif;font-size:34px;line-height:1.05}
+.scratch .cd{margin-top:8px;font-weight:800;font-size:18px;letter-spacing:.08em}
+.scratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.wa{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:14px;background:#1faa52;color:#fff;font-weight:800;font-size:18px;text-decoration:none;margin-top:6px}
+.again{margin-top:10px;width:100%;min-height:50px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:800}
+.hide{display:none}
+</style>
+<script>
+{
+/* ===== CONFIGURACIÓN (editar acá) ===== */
+const WHATSAPP = "5493537662444";          // 3537 66-2444
+const PREMIOS = [                          // de mayor a menor puntaje mínimo
+  {min:6, titulo:"LAVADO COMPLETO A DETALLE GRATIS"},
+  {min:4, titulo:"30% OFF EN TU LAVADO"},
+  {min:0, titulo:"PARTICIPÁS POR UNA CENA PARA 2"}
+];
+const VALIDEZ = "Un premio por persona (por número de WhatsApp), hasta el 31/12/2026. Mostrá el código en Posse Automotores, Justiniano Posse.";
+const LOCK_KEY = "desafio-posse-navidad-2026";
+const POOL = [
+  {img:"img/q0.webp", m:"FORD EVEREST", s:"Titanium · 2026", q:"¿Cuántos km tiene?", o:["4.000 km","12.000 km","35.000 km"], a:1, f:"Tiene 12.000 km: está prácticamente nueva."},
+  {img:"img/q2.webp", m:"BMW 328i", s:"Luxury", q:"¿De qué año es?", o:["2014","2010","2019"], a:0, f:"Es modelo 2014, versión Luxury."},
+  {img:"img/q4.webp", m:"VW THE BEETLE", s:"1.4 · 2015", q:"¿Manual o automático?", o:["Manual","Automático"], a:1, f:"Automático: caja DSG de doble embrague."},
+  {img:"img/q8.webp", m:"RENAULT FLUENCE", s:"2.0 16v · 2014", q:"¿De qué color es?", o:["Gris plata","Azul","Rojo"], a:2, f:"¡Rojo! Mirá cómo le queda.", gray:true},
+  {img:"img/q9.webp", m:"TOYOTA COROLLA", s:"XEi 1.8 · 2010", q:"¿Cuántos km tiene?", o:["175.000 km","95.000 km","240.000 km"], a:0, f:"Tiene 175.000 km. Un Corolla recién empieza."},
+  {img:"img/q5.webp", m:"CHEVROLET CRUZE", s:"LTZ AT", q:"¿De qué año es?", o:["2013","2021","2017"], a:2, f:"Es 2017, versión tope de gama LTZ."},
+  {img:"img/focus.webp", m:"FORD FOCUS", s:"2.0 SE Plus", q:"¿De qué año es?", o:["2013","2017","2020"], a:1, f:"Es 2017 y tiene 85.000 km."},
+  {img:"img/eco.webp", m:"FORD ECOSPORT", s:"SE · 2018", q:"¿Manual o automática?", o:["Manual","Automática"], a:1, f:"Automática, con 105.000 km."},
+  {img:"img/p08.webp", m:"PEUGEOT 2008", s:"Roja", q:"¿De qué año es?", o:["2016","2019","2022"], a:1, f:"Es 2019, con 118.000 km."},
+  {img:"img/tig.webp", m:"VW TIGUAN", s:"Modelo 2018", q:"¿Cuántos km tiene?", o:["30.000 km","85.000 km","160.000 km"], a:1, f:"Tiene 85.000 km y caja automática."}
+];
+/* ====================================== */
+const view=document.getElementById('view'),bar=document.getElementById('bar'),step=document.getElementById('step');
+let i=0,score=0,Q=[];
+const shuffle=a=>{a=[...a];for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+function deal(){Q=shuffle(POOL).slice(0,6).map(x=>{const idx=shuffle(x.o.map((_,k)=>k));return {...x,o:idx.map(k=>x.o[k]),a:idx.indexOf(x.a)}})}
+const load=()=>{try{return JSON.parse(localStorage.getItem(LOCK_KEY)||'null')}catch(e){return null}};
+const save=v=>{try{localStorage.setItem(LOCK_KEY,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function intro(){
+  bar.style.width='0';step.textContent='6 preguntas';
+  view.innerHTML=`<div class="intro"><h1>¿Cuánto sabés de <span>nuestros autos?</span></h1>
+  <span class="xmas">🎄 Edición Navidad</span>
+  <p style="margin-top:10px">Seis preguntas sobre unidades reales que tenemos hoy en la agencia. Al final te espera un regalo: rompé el papel y descubrí qué te tocó.</p>
+  <button class="go" id="go">${load()?'Ver mi premio':'Empezar el desafío'}</button>
+  <div class="prizes">${PREMIOS.map(p=>`<div><span>${p.min===6?'6 de 6':p.min===0?'Menos de 4':p.min+' o 5'} aciertos</span><b>${esc(p.titulo)}</b></div>`).join('')}</div>
+  <p class="small">${esc(VALIDEZ)} Tenés una sola oportunidad: las preguntas y el orden cambian para cada persona.</p></div>`;
+  document.getElementById('go').onclick=()=>{const prev=load();if(prev){end(prev);return}i=0;score=0;deal();ask()};
+}
+function ask(){
+  const x=Q[i];step.textContent=`Pregunta ${i+1} de ${Q.length}`;bar.style.width=(i/Q.length*100)+'%';
+  view.innerHTML=`<article class="card"><div class="ph"><img id="im" class="${x.gray?'gray':''}" src="${x.img}" alt="${esc(x.m)}">
+  <div class="tag"><span class="m">${esc(x.m)}</span><br><span class="s">${esc(x.s)}</span></div></div>
+  <div class="q"><h2>${esc(x.q)}</h2></div>
+  <div class="opts">${x.o.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}<span></span></button>`).join('')}</div>
+  <div class="fact" id="fact"></div><button class="next" id="next">${i+1<Q.length?'Siguiente':'Ver mi resultado'}</button></article>`;
+  view.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function answer(k){
+  const x=Q[i],bs=[...view.querySelectorAll('.opt')];
+  bs.forEach(b=>b.disabled=true);
+  if(k===x.a){score++;bs[k].classList.add('ok');bs[k].lastChild.textContent='✓'}else{bs[k].classList.add('bad');bs[k].lastChild.textContent='✗'}
+  if(k===x.a)document.getElementById('im').classList.remove('gray');
+  const f=document.getElementById('fact');f.textContent=k===x.a?'¡Bien! '+x.f:'Uy, no era esa. La respuesta la descubrís en la agencia.';f.style.display='block';
+  const n=document.getElementById('next');n.style.display='block';n.focus();
+  n.onclick=()=>{i++;i<Q.length?ask():end()};
+  bar.style.width=((i+1)/Q.length*100)+'%';
+}
+function end(prev){
+  if(prev)score=prev.score;
+  const p=PREMIOS.find(p=>score>=p.min);
+  const code=prev?prev.code:'POSSE-'+Math.random().toString(36).slice(2,6).toUpperCase()+score;
+  if(!prev)save({score,code,t:Date.now()});
+  step.textContent='Resultado';
+  const msg=`¡Hola! Jugué el Desafío Posse, saqué ${score}/6 y me tocó: ${p.titulo}. Mi código es ${code}.`;
+  view.innerHTML=`<div class="end"><h1>${score===6?'¡Perfecto!':score>=4?'¡Muy bien!':'¡Buen intento!'}</h1>
+  <div class="score">${score}/6</div>
+  <p class="small">🎁 Tu regalo está envuelto. Raspá el papel con el dedo para abrirlo.</p>
+  <div class="scratch"><div><div class="cd" style="margin:0 0 4px">¡TE TOCÓ!</div><div class="pz">${esc(p.titulo)}</div><div class="cd">${esc(code)}</div></div><canvas id="cv"></canvas></div>
+  <a class="wa hide" id="wa" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Reclamar por WhatsApp</a>
+  <p class="small">${esc(VALIDEZ)} WhatsApp: 3537 66-2444.</p>
+  <p class="small">Ya jugaste: este es tu resultado definitivo.</p></div>`;
+  if(prev){document.querySelector('.scratch canvas')?.remove();document.getElementById('wa').classList.remove('hide')}else scratch();
+}
+function scratch(){
+  const c=document.getElementById('cv'),r=c.getBoundingClientRect(),d=devicePixelRatio||1;
+  c.width=r.width*d;c.height=r.height*d;const g=c.getContext('2d');g.scale(d,d);
+  const W=r.width,H=r.height;
+  g.fillStyle='#b3121b';g.fillRect(0,0,W,H);
+  g.save();g.translate(W/2,H/2);g.rotate(-Math.PI/4);g.fillStyle='#d4232c';
+  for(let x=-W;x<W;x+=36)g.fillRect(x,-W,14,W*2);g.restore();
+  g.fillStyle='#f6d36b';
+  for(let y=14;y<H;y+=34)for(let x=(y/34%2)*22+12;x<W;x+=44){g.beginPath();for(let k=0;k<10;k++){const rr=k%2?3:7,an=k*Math.PI/5-Math.PI/2;g.lineTo(x+rr*Math.cos(an),y+rr*Math.sin(an))}g.fill()}
+  g.fillStyle='#1d7a45';g.fillRect(W/2-14,0,28,H);g.fillRect(0,H/2-14,W,28);
+  g.fillStyle='#2a9a5a';g.fillRect(W/2-14,0,6,H);g.fillRect(0,H/2-14,W,6);
+  const loop=(dx)=>{g.save();g.translate(W/2+dx*24,H/2-14);g.rotate(dx*0.55);g.beginPath();g.ellipse(0,0,28,15,0,0,7);g.fillStyle='#167a40';g.fill();g.lineWidth=6;g.strokeStyle='#0f5f31';g.stroke();g.restore()};
+  const tail=(dx)=>{g.beginPath();g.moveTo(W/2,H/2);g.lineTo(W/2+dx*30,H/2+38);g.lineTo(W/2+dx*18,H/2+40);g.closePath();g.fillStyle='#167a40';g.fill()};
+  tail(-1);tail(1);loop(-1);loop(1);g.fillStyle='#0f5f31';g.beginPath();g.arc(W/2,H/2-4,12,0,7);g.fill();
+  g.fillStyle='#fff';g.font='800 17px Inter,sans-serif';g.textAlign='center';
+  g.shadowColor='#0008';g.shadowBlur=6;g.fillText('RASPÁ EL PAPEL',W/2,H-18);g.shadowBlur=0;
+  g.globalCompositeOperation='destination-out';
+  let down=false,done=false;
+  const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  const rub=e=>{if(!down||done)return;const[x,y]=pt(e);g.beginPath();g.arc(x,y,24,0,7);g.fill();check()};
+  function check(){const a=g.getImageData(0,0,c.width,c.height).data;let clr=0;for(let k=3;k<a.length;k+=64)if(a[k]===0)clr++;
+    if(clr/(a.length/64)>.5){done=true;c.style.transition='opacity .4s';c.style.opacity=0;setTimeout(()=>c.remove(),400);document.getElementById('wa').classList.remove('hide')}}
+  c.addEventListener('pointerdown',e=>{down=true;c.setPointerCapture(e.pointerId);rub(e)});
+  c.addEventListener('pointermove',rub);c.addEventListener('pointerup',()=>down=false);
+}
+intro();
+{const bl=document.getElementById('bulbs'),cs=['#D7141A','#FFD400','#2fbf6a','#3aa0ff','#ff7a1a'];let h='';for(let k=0;k<14;k++){const x=20+k*40,y=8+Math.abs(Math.sin(k*0.9))*18+6;h+=`<circle cx="${x}" cy="${y}" r="6" fill="${cs[k%5]}"/>`}bl.innerHTML=h}
+}
+</script>
+</body>
+</html>
