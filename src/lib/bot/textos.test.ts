@@ -24,6 +24,7 @@ const VARIANTES: Array<[string, readonly string[]]> = [
   ["postulacionSinNombre", T.postulacionSinNombre("Marcos")],
   ["postulacionAdjunto", T.postulacionAdjunto("Marcos")],
   ["telefonoComoContacto", T.telefonoComoContacto],
+  ["telefonoComoContactoFacebook", T.telefonoComoContactoFacebook],
 ];
 
 describe("textos de la postulacion de vendedor", () => {

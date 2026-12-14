@@ -447,6 +447,12 @@ export const telefonoComoContacto = [
   "Tu número se mandó como contacto y no lo puedo leer 🙂 Escribilo en una frase, por ejemplo: Mi número es 3537 123456",
 ];
 
+/** Lo mismo que `telefonoComoContacto`, para cuando el cliente escribe por Facebook. */
+export const telefonoComoContactoFacebook = [
+  "Facebook tomó tu número como un contacto y no me llega 😅 ¿Me lo escribís en una frase? Por ejemplo: Mi número es 3537 123456",
+  "Tu número se mandó como contacto y no lo puedo leer 🙂 Escribilo en una frase, por ejemplo: Mi número es 3537 123456",
+];
+
 /** Respaldo si Instagram rechaza la tarjeta: el link con todo el mensaje es muy largo para ir en un texto. */
 export const contactoReclutadorEnTexto = (reclutador: string, numeroVisible: string) =>
   `Escribile a ${reclutador} por WhatsApp al ${numeroVisible} y mandale tu CV 💬`;

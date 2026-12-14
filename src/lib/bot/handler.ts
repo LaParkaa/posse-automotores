@@ -49,6 +49,8 @@ export type DepsBot = {
   ahora(): Date;
   siteUrl: string;
   negocio: Negocio;
+  /** Por donde escribe el cliente: cambia el origen que dice el mensaje de WhatsApp y algunos textos. */
+  canal: "instagram" | "facebook";
 };
 
 type Parte = { texto: string; mid: string | null };
@@ -176,6 +178,7 @@ async function procesarMensaje(evento: Mensaje, deps: DepsBot): Promise<void> {
     ahora,
     siteUrl: deps.siteUrl,
     negocio: deps.negocio,
+    canal: deps.canal,
   });
 
   if (!resultado.responder) {
@@ -192,7 +195,7 @@ async function procesarMensaje(evento: Mensaje, deps: DepsBot): Promise<void> {
       console.error(`[bot] No se pudo guardar el lead de ${senderId}:`, err);
       // La respuesta del motor confirma que Marcos va a llamar; si el lead no quedo guardado seria mentira.
       // Se agrega el boton de Marcos porque es la unica salida que le queda al cliente.
-      const tarjeta = tarjetaContacto(null, { negocio: deps.negocio, siteUrl: deps.siteUrl });
+      const tarjeta = tarjetaContacto(null, { negocio: deps.negocio, siteUrl: deps.siteUrl, canal: deps.canal });
       mensajes = [
         { tipo: "texto", texto: MENSAJE_LEAD_FALLIDO },
         {

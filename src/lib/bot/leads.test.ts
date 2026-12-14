@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
-import { guardarLeadInstagram } from "./leads";
+import { guardarLeadFacebook, guardarLeadInstagram } from "./leads";
 
 function dbFalso(opciones: {
   existentes?: unknown[];
@@ -73,5 +73,19 @@ describe("guardarLeadInstagram", () => {
     await expect(
       guardarLeadInstagram(dbFalso({ errorInsert: { message: "rechazado" } }).db, "1", lead),
     ).rejects.toThrow(/rechazado/);
+  });
+});
+
+describe("guardarLeadFacebook", () => {
+  const lead = { nombre: "Juan Pérez", telefono: "3537 123456" };
+
+  it("inserta el lead con origen facebook y el id del usuario", async () => {
+    const { db, insertados } = dbFalso({});
+
+    await guardarLeadFacebook(db, "9876543210", lead);
+
+    expect(insertados).toEqual([
+      { nombre: "Juan Pérez", telefono: "3537 123456", vehiculo_interes: null, mensaje: null, origen: "facebook", instagram_id: "9876543210" },
+    ]);
   });
 });

@@ -105,6 +105,13 @@ describe("botonContacto y tarjetas", () => {
     expect(decodeURIComponent(botonContacto(null, NEGOCIO).url)).toContain("Quiero consultar por un vehículo");
   });
 
+  it("por Facebook el mensaje dice que viene de Facebook", () => {
+    const b = botonContacto(por("v-206"), NEGOCIO, "facebook");
+
+    expect(decodeURIComponent(b.url)).toContain("te escribo desde Facebook");
+    expect(decodeURIComponent(b.url)).toContain("Peugeot 206 1.6");
+  });
+
   it("tarjetaDe lleva foto, datos, precio y los tres botones (web, simulador y Marcos)", () => {
     const t = tarjetaDe(por("v-206"), ctx);
 

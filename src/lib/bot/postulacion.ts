@@ -176,7 +176,8 @@ export function adjuntoEnPostulacion(t: Turno): void {
     const numero = telefonoEn((t.e.adjuntosTexto ?? []).join(" "))?.numero;
     if (numero !== undefined && pasoPostulacion(t, numero)) return;
     if (!t.e.adjuntos.every((tipo) => ADJUNTOS_MULTIMEDIA.has(tipo))) {
-      decir(t, variante(t, "postula-contacto", T.telefonoComoContacto));
+      const variantes = t.ctx.canal === "facebook" ? T.telefonoComoContactoFacebook : T.telefonoComoContacto;
+      decir(t, variante(t, "postula-contacto", variantes));
       return;
     }
   }

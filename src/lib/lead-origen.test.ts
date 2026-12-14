@@ -5,6 +5,7 @@ describe("origenDeLead", () => {
   it("rotula cada canal", () => {
     expect(origenDeLead("instagram")).toBe("Instagram");
     expect(origenDeLead("web")).toBe("Página web");
+    expect(origenDeLead("facebook")).toBe("Facebook");
     expect(origenDeLead("whatsapp")).toBe("WhatsApp");
   });
 

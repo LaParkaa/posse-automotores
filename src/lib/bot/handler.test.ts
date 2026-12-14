@@ -62,6 +62,7 @@ function crearDeps(sobrescribir: Partial<DepsBot> = {}): DepsBot {
     ahora: () => AHORA,
     siteUrl: "https://sitio.example",
     negocio: NEGOCIO,
+    canal: "instagram",
     ...sobrescribir,
   };
 }

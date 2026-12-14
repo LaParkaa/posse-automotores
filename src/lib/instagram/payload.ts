@@ -67,11 +67,12 @@ function textosDeAdjuntos(mensaje: Objeto): string[] {
 }
 
 /**
- * Saca los eventos de un payload de webhook de Instagram: mensajes de clientes (con la historia de
- * la que vienen y los adjuntos que traen) y ecos de lo que envia la propia cuenta.
+ * Saca los eventos de un payload de webhook de Messenger (mismo formato para Instagram y Facebook,
+ * la unica diferencia es el valor de "object"): mensajes de clientes (con la historia de la que
+ * vienen y los adjuntos que traen) y ecos de lo que envia la propia cuenta.
  */
-export function extraerEventos(body: unknown): EventoEntrante[] {
-  if (!esObjeto(body) || body.object !== "instagram" || !Array.isArray(body.entry)) return [];
+export function extraerEventosDe(body: unknown, objetoEsperado: string): EventoEntrante[] {
+  if (!esObjeto(body) || body.object !== objetoEsperado || !Array.isArray(body.entry)) return [];
 
   const eventos: EventoEntrante[] = [];
 
@@ -114,4 +115,9 @@ export function extraerEventos(body: unknown): EventoEntrante[] {
   }
 
   return eventos;
+}
+
+/** Igual que `extraerEventosDe`, pero ya fijado al objeto "instagram" (el comportamiento de siempre). */
+export function extraerEventos(body: unknown): EventoEntrante[] {
+  return extraerEventosDe(body, "instagram");
 }
