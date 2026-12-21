@@ -1,12 +1,13 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { BarChart3, Car, CreditCard, House, KeyRound, LayoutDashboard, LogOut, MessageSquare, Users, Menu, X, Smartphone } from "lucide-react";
+import { BarChart3, Car, CreditCard, House, ImageDown, KeyRound, LayoutDashboard, LogOut, MessageSquare, Users, Menu, X, Smartphone } from "lucide-react";
 
 const navItems = [
   { href: "/panel", label: "Inicio", icon: House },
   { href: "/panel#stock", label: "Panel de stock", icon: Smartphone },
   { href: "/panel#llaves", label: "Llaves", icon: KeyRound },
+  { href: "/panel/placas", label: "Placas para Instagram", icon: ImageDown },
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/vehiculos", label: "Vehículos", icon: Car },
   { href: "/admin/creditos", label: "Créditos", icon: CreditCard },
