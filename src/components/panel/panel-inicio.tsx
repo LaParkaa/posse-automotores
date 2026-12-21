@@ -5,6 +5,7 @@ import {
   Car,
   CreditCard,
   Globe,
+  ImageDown,
   KeyRound,
   LayoutDashboard,
   LayoutList,
@@ -89,6 +90,7 @@ export function PanelInicio({
       secciones: [
         { titulo: "Métricas", detalle: "Ventas por semana y rotación del stock", icono: <TrendingUp size={24} />, tab: "metricas" },
         { titulo: "Créditos", detalle: "Financiación y documentación", icono: <CreditCard size={24} />, href: "/admin/creditos" },
+        { titulo: "Placas para Instagram", detalle: "La imagen de cada auto lista para publicar", icono: <ImageDown size={24} />, href: "/panel/placas" },
       ],
     },
     {
