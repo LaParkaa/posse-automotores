@@ -6,7 +6,8 @@ import { BLANCO, ESTILO_INICIAL, NEGRO, ROJO, esRojizo, estiloDeTexto, textoSobr
 
 const amarok: AutoPlaca = {
   id: "1", slug: "amarok", nombre: "Volkswagen Amarok Comfortline AT", marca: "Volkswagen", modelo: "Amarok Comfortline AT",
-  anio: 2022, kilometraje: "113.000 km", transmision: "Manual", precio_texto: "Consultá precio", badge: "Nuevo ingreso", fotos: [],
+  anio: 2022, kilometraje: "113.000 km", transmision: "Manual", combustible: "Diésel", motor: null,
+  precio_texto: "Consultá precio", badge: "Nuevo ingreso", fotos: [],
 };
 
 describe("datos de la placa", () => {
@@ -92,6 +93,14 @@ describe("encuadre", () => {
     expect(historia.y + historia.alto * 0.82).toBeLessThan(1420);
   });
 
+  it("en el post v2 la foto cubre toda la placa y arranca desde arriba", () => {
+    for (const foto of [vertical, apaisada]) {
+      const r = rectFoto(foto, "post", encuadreInicial(foto, "post", "v2"));
+      expect(r.y).toBeCloseTo(0);
+      expect(r.y + r.alto).toBeGreaterThanOrEqual(MEDIDAS.post.alto - 0.001);
+    }
+  });
+
   it("no deja sacar la foto de la placa ni pasarse de zoom", () => {
     const e = acotarEncuadre(vertical, "post", { zoom: 99, x: 50, y: -50 });
     expect(e.zoom).toBe(3);
@@ -115,6 +124,6 @@ describe("estilo", () => {
     expect(estiloDeTexto(null)).toEqual(ESTILO_INICIAL);
     expect(estiloDeTexto("{roto")).toEqual(ESTILO_INICIAL);
     expect(estiloDeTexto("null")).toEqual(ESTILO_INICIAL);
-    expect(estiloDeTexto('{"card":"glass","color":"rojo","gigante":false}')).toEqual({ ...ESTILO_INICIAL, card: "glass", gigante: false });
+    expect(estiloDeTexto('{"card":"glass","diseno":"v9","color":"rojo","gigante":false}')).toEqual({ ...ESTILO_INICIAL, card: "glass", gigante: false });
   });
 });

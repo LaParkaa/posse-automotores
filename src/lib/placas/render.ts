@@ -8,7 +8,7 @@ export type OpcionesPlaca = EstiloPlaca & {
   encuadre: Encuadre;
   /** Cuánto baja la etiqueta gigante desde su lugar, en fracción del alto. */
   bajarGigante: number;
-  fuentes: { anton: string; inter: string };
+  fuentes: { anton: string; inter: string; ancha: string; fina: string };
   /** Si mientras cargaba la foto se pidió otro dibujo, este se descarta. */
   vigente?: () => boolean;
 };
@@ -94,9 +94,9 @@ function cargarLogo(marca: string): Promise<HTMLImageElement | null> {
   return pedido;
 }
 
-async function esperarFuentes({ anton, inter }: OpcionesPlaca["fuentes"]): Promise<void> {
+async function esperarFuentes({ anton, inter, ancha, fina }: OpcionesPlaca["fuentes"]): Promise<void> {
   const muestra = "AÁÉÑ@0·";
-  await Promise.all([`400 40px ${anton}`, `500 40px ${inter}`, `800 40px ${inter}`].map((f) => document.fonts.load(f, muestra)));
+  await Promise.all([`400 40px ${anton}`, `500 40px ${inter}`, `800 40px ${inter}`, `900 expanded 40px ${ancha}`, `400 40px ${fina}`].map((f) => document.fonts.load(f, muestra)));
 }
 
 /* ---------- Herramientas de dibujo ---------- */
@@ -408,6 +408,47 @@ function dibujarCard(ctx: Ctx, datos: DatosPlaca, o: OpcionesPlaca, logo: HTMLIm
   if (datos.etiqueta) dibujarPastilla(ctx, datos.etiqueta, caja.x + 28, caja.y - 36, rojiza, ROJO, anton);
 }
 
+/* ---------- Estilo v2 ---------- */
+
+/** El pie de los posts STOCK: el nombre del auto en letra ancha y, debajo, recuadros finos con el año y los km. */
+function dibujarPieV2(ctx: Ctx, datos: DatosPlaca, o: OpcionesPlaca, W: number, H: number) {
+  const { ancha, fina } = o.fuentes;
+  const X = 116;
+  const ANCHO = W - X * 2;
+  const RECUADRO = 70;
+  const SEPARACION = 16;
+  const y = H - (o.formato === "post" ? 98 : ZONA.historia.abajo) - RECUADRO;
+
+  const marca = datos.marca.toUpperCase() === "VW" ? "VOLKSWAGEN" : datos.marca;
+  const titulo = [marca, datos.modelo, datos.version].filter(Boolean).join(" ").toUpperCase();
+  const fuenteTitulo = (tamano: number) => `900 expanded ${tamano}px ${ancha}`;
+  ctx.font = fuenteTitulo(42);
+  const medido = ctx.measureText(titulo).width;
+  if (medido > ANCHO) ctx.font = fuenteTitulo((42 * ANCHO) / medido);
+  ctx.fillStyle = BLANCO;
+  conSombra(ctx, "rgba(0,0,0,0.35)", 10, 2, () => ctx.fillText(titulo, X, y - 32));
+
+  const recuadros = [
+    { texto: datos.anio && `MODELO: ${datos.anio}`, peso: 0.34 },
+    { texto: datos.km.replace(/(?<!^0 )KM$/, "KILÓMETROS"), peso: 0.66 },
+    { texto: datos.precio, peso: 0.5 },
+  ].filter((r) => r.texto !== "");
+  const total = recuadros.reduce((suma, r) => suma + r.peso, 0);
+  const util = ANCHO - SEPARACION * (recuadros.length - 1);
+  let x = X;
+  ctx.strokeStyle = BLANCO;
+  ctx.lineWidth = 2;
+  ctx.textAlign = "center";
+  for (const { texto, peso } of recuadros) {
+    const ancho = (util * peso) / total;
+    ctx.strokeRect(x + 1, y + 1, ancho - 2, RECUADRO - 2);
+    ajustarFuente(ctx, texto, 400, fina, 27, ancho - 32);
+    ctx.fillText(texto, x + ancho / 2, y + (RECUADRO + ctx.measureText("H").actualBoundingBoxAscent) / 2);
+    x += ancho + SEPARACION;
+  }
+  ctx.textAlign = "left";
+}
+
 /* ---------- Placa ---------- */
 
 /**
@@ -435,23 +476,26 @@ export async function renderPlaca(canvas: HTMLCanvasElement, datosCrudos: DatosP
   ctx.fillStyle = degrade(ctx, 0, H * 0.22, [[0, "rgba(0,0,0,0.28)"], [1, "rgba(0,0,0,0)"]]);
   ctx.fillRect(0, 0, W, H * 0.22);
 
-  const arriba = ZONA[o.formato].arriba;
+  const v2 = o.diseno === "v2";
+  // En el v2 todo arranca más adentro y la etiqueta es más alta, como en los posts del local.
+  const arriba = ZONA[o.formato].arriba + (v2 && o.formato === "post" ? 72 : 0);
   conSombra(ctx, "rgba(0,0,0,0.45)", 14, 2, () => {
     ctx.font = `800 36px ${inter}`;
     ctx.fillStyle = BLANCO;
-    ctx.fillText(USUARIO, MARGEN, arriba + 28);
+    ctx.fillText(USUARIO, v2 ? 116 : MARGEN, arriba + 28);
   });
 
   if (o.gigante && datos.etiqueta) {
     conSombra(ctx, "rgba(0,0,0,0.28)", 30, 6, () => {
-      ajustarFuente(ctx, datos.etiqueta, 400, anton, tamanoPorAltura(ctx, anton, 275), W - MARGEN * 2);
+      ajustarFuente(ctx, datos.etiqueta, 400, anton, tamanoPorAltura(ctx, anton, v2 ? 333 : 275), W - (v2 ? 116 : MARGEN) * 2);
       const mayuscula = ctx.measureText("H").actualBoundingBoxAscent;
       ctx.textAlign = "center";
       ctx.fillStyle = BLANCO;
-      ctx.fillText(datos.etiqueta, W / 2, arriba + 76 + o.bajarGigante * H + mayuscula);
+      ctx.fillText(datos.etiqueta, W / 2, arriba + (v2 ? 74 : 76) + o.bajarGigante * H + mayuscula);
       ctx.textAlign = "left";
     });
   }
 
-  dibujarCard(ctx, datos, o, logo, W, H);
+  if (v2) dibujarPieV2(ctx, datos, o, W, H);
+  else dibujarCard(ctx, datos, o, logo, W, H);
 }

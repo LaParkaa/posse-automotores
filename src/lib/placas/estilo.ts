@@ -1,6 +1,8 @@
 export type FormatoPlaca = "post" | "historia";
 
 export type EstiloPlaca = {
+  /** v1: card con el logo de la marca. v2: el de los posts STOCK, con el nombre abajo y recuadros de año y km. */
+  diseno: "v1" | "v2";
   card: "solido" | "glass" | "sin";
   /** Color de la card sólida, en #rrggbb. */
   color: string;
@@ -14,7 +16,7 @@ export const BLANCO = "#FFFFFF";
 export const ROJO = "#D7141A";
 export const NEGRO = "#121212";
 
-export const ESTILO_INICIAL: EstiloPlaca = { card: "solido", color: ROJO, glass: "clara", formato: "post", gigante: true };
+export const ESTILO_INICIAL: EstiloPlaca = { diseno: "v1", card: "solido", color: ROJO, glass: "clara", formato: "post", gigante: true };
 
 const CLAVE = "posse:placas:estilo";
 
@@ -28,6 +30,7 @@ export function estiloDeTexto(texto: string | null): EstiloPlaca {
   }
   const i = ESTILO_INICIAL;
   return {
+    diseno: g.diseno === "v1" || g.diseno === "v2" ? g.diseno : i.diseno,
     card: g.card === "solido" || g.card === "glass" || g.card === "sin" ? g.card : i.card,
     color: typeof g.color === "string" && /^#[0-9a-f]{6}$/i.test(g.color) ? g.color : i.color,
     glass: g.glass === "clara" || g.glass === "oscura" ? g.glass : i.glass,

@@ -14,6 +14,7 @@ import {
 } from "@/lib/publicar/fotos";
 import { PLATAFORMAS } from "@/lib/publicar/plataformas";
 import { preguntasFrecuentes } from "@/lib/publicar/preguntas-frecuentes";
+import { copiar as escribirPortapapeles } from "@/lib/copiar";
 import type { Vehiculo } from "@/lib/types";
 import { LogoPlataforma } from "./logos-plataformas";
 
@@ -22,30 +23,6 @@ const MAX_TITULO_MERCADOLIBRE = 60;
 
 const BOTON_COPIAR =
   "flex size-11 shrink-0 items-center justify-center rounded-full bg-car-gray2 text-car-muted transition active:scale-95 active:bg-white/10";
-
-/** Copia al portapapeles; si el navegador no deja usar la API moderna (algunos celulares), prueba el método viejo. */
-async function escribirPortapapeles(texto: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(texto);
-    return true;
-  } catch {
-    // Sigue con el método de respaldo.
-  }
-  try {
-    const campo = document.createElement("textarea");
-    campo.value = texto;
-    campo.setAttribute("readonly", "");
-    campo.style.position = "fixed";
-    campo.style.opacity = "0";
-    document.body.appendChild(campo);
-    campo.select();
-    const ok = document.execCommand("copy");
-    campo.remove();
-    return ok;
-  } catch {
-    return false;
-  }
-}
 
 /**
  * Hoja de abajo hacia arriba con el aviso ya armado para Mercado Libre o Marketplace: se copia cada campo (o todo

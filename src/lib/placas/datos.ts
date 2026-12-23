@@ -3,7 +3,7 @@ import type { Vehiculo } from "@/lib/types";
 /** Lo único del auto que viaja al navegador para armar la placa (ni patente ni precio interno). */
 export type AutoPlaca = Pick<
   Vehiculo,
-  "id" | "slug" | "nombre" | "marca" | "modelo" | "anio" | "kilometraje" | "transmision" | "precio_texto" | "badge"
+  "id" | "slug" | "nombre" | "marca" | "modelo" | "anio" | "kilometraje" | "transmision" | "combustible" | "motor" | "precio_texto" | "badge"
 > & { fotos: string[] };
 
 /** Textos que se dibujan en la placa. Un campo vacío no se dibuja. */
@@ -47,6 +47,8 @@ export function aAutoPlaca(v: Vehiculo): AutoPlaca {
     anio: v.anio,
     kilometraje: v.kilometraje,
     transmision: v.transmision,
+    combustible: v.combustible,
+    motor: v.motor,
     precio_texto: v.precio_texto,
     badge: v.badge,
     fotos: [...new Set(fotos)],
