@@ -1,4 +1,4 @@
-import type { FormatoPlaca } from "./estilo";
+import type { EstiloPlaca, FormatoPlaca } from "./estilo";
 
 export const MEDIDAS: Record<FormatoPlaca, { ancho: number; alto: number }> = {
   post: { ancho: 1080, alto: 1350 },
@@ -51,8 +51,13 @@ export function acotarEncuadre(foto: Tamano, formato: FormatoPlaca, e: Encuadre)
 /**
  * Encuadre de arranque, tomado de las placas que ya usaba el local: el auto grande y las ruedas justo arriba de la
  * card. En las fotos verticales del local (3:4) el auto termina cerca del 82% del alto.
+ * El post v2 no tiene card que esquivar: va la foto sin acercar y desde arriba, para que la etiqueta no tape el auto.
  */
-export function encuadreInicial(foto: Tamano, formato: FormatoPlaca): Encuadre {
+export function encuadreInicial(foto: Tamano, formato: FormatoPlaca, diseno: EstiloPlaca["diseno"] = "v1"): Encuadre {
+  if (diseno === "v2" && formato === "post") {
+    const alto = rectFoto(foto, formato, { zoom: 1, x: 0, y: 0 }).alto / MEDIDAS[formato].alto;
+    return acotarEncuadre(foto, formato, { zoom: 1, x: 0, y: (alto - 1) / 2 });
+  }
   const vertical = foto.alto > foto.ancho;
   const zoom = formato === "post" && vertical ? 1.15 : 1;
   // Hasta dónde se sube el borde de abajo de la foto (fracción del alto). El hueco lo tapan la card y el relleno.

@@ -8,7 +8,7 @@ const GRAPH_BASE_POR_DEFECTO = "https://graph.facebook.com/v21.0";
  * Con "API setup with Instagram Login" Meta usa otro host (graph.instagram.com); con Facebook Login
  * sigue siendo graph.facebook.com. Sin barras finales para que al concatenar no queden dobles.
  */
-function graphBase(): string {
+export function graphBase(): string {
   const base = (process.env.IG_GRAPH_BASE ?? "").trim().replace(/\/+$/, "");
   return base || GRAPH_BASE_POR_DEFECTO;
 }

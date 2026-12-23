@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Anton, Inter } from "next/font/google";
+import { Anton, Archivo, Inter, Montserrat } from "next/font/google";
 import Image from "next/image";
 import { Download, Images, Loader2, RotateCcw } from "lucide-react";
 import { sePuedeOptimizar } from "@/lib/imagen";
@@ -9,11 +9,20 @@ import { ZOOM_MAX, conZoom, encuadreInicial, zoomMinimo, type Encuadre, type Tam
 import { BLANCO, NEGRO, ROJO, guardarEstilo, leerEstilo, type EstiloPlaca } from "@/lib/placas/estilo";
 import { bajarFotos, entregar } from "@/lib/placas/guardar";
 import { cargarFoto, renderPlaca, tamanoFoto } from "@/lib/placas/render";
+import { DescripcionPost } from "./descripcion-post";
 import { Lienzo } from "./lienzo";
 
 const anton = Anton({ subsets: ["latin"], weight: "400" });
 const inter = Inter({ subsets: ["latin"] });
-const FUENTES = { anton: anton.style.fontFamily, inter: inter.style.fontFamily };
+// Las dos del Estilo v2. "wdth" trae la versión ancha.
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"] });
+const montserrat = Montserrat({ subsets: ["latin"] });
+const FUENTES = {
+  anton: anton.style.fontFamily,
+  inter: inter.style.fontFamily,
+  ancha: archivo.style.fontFamily,
+  fina: montserrat.style.fontFamily,
+};
 
 const CAMPOS: Array<{ clave: Exclude<keyof DatosPlaca, "etiqueta" | "precio">; texto: string }> = [
   { clave: "marca", texto: "Marca" },
@@ -89,11 +98,15 @@ function Interruptor({ activo, onCambiar, children }: { activo: boolean; onCambi
   );
 }
 
+/** El v2 siempre arranca con STOCK, como los posts del local. */
+const etiquetaInicial = (auto: AutoPlaca, diseno: EstiloPlaca["diseno"]) =>
+  diseno === "v2" ? "STOCK" : datosIniciales(auto).etiqueta;
+
 export function EditorPlaca({ auto }: { auto: AutoPlaca }) {
   const [foto, setFoto] = useState(auto.fotos[0] ?? "");
-  const [datos, setDatos] = useState(() => datosIniciales(auto));
-  const [conPrecio, setConPrecio] = useState(false);
   const [estilo, setEstilo] = useState(leerEstilo);
+  const [datos, setDatos] = useState(() => ({ ...datosIniciales(auto), etiqueta: etiquetaInicial(auto, estilo.diseno) }));
+  const [conPrecio, setConPrecio] = useState(false);
   const [bajarGigante, setBajarGigante] = useState(0);
   // null = el encuadre automático, que depende de la foto y del formato.
   const [movido, setMovido] = useState<Encuadre | null>(null);
@@ -108,7 +121,7 @@ export function EditorPlaca({ auto }: { auto: AutoPlaca }) {
   const placaLista = useRef<{ clave: string; archivo: File } | null>(null);
 
   const tamano = cargada?.url === foto ? cargada.tamano : null;
-  const encuadre = movido ?? (tamano ? encuadreInicial(tamano, estilo.formato) : SIN_MOVER);
+  const encuadre = movido ?? (tamano ? encuadreInicial(tamano, estilo.formato, estilo.diseno) : SIN_MOVER);
   const fallo = (texto: string) => setAviso({ texto, error: true });
 
   useEffect(() => {
@@ -150,7 +163,7 @@ export function EditorPlaca({ auto }: { auto: AutoPlaca }) {
     const nuevo = { ...estilo, ...cambio };
     setEstilo(nuevo);
     guardarEstilo(nuevo);
-    if (nuevo.formato !== estilo.formato) setMovido(null);
+    if (nuevo.formato !== estilo.formato || nuevo.diseno !== estilo.diseno) setMovido(null);
   }
 
   const cambiarDato = (clave: keyof DatosPlaca, valor: string) => setDatos((d) => ({ ...d, [clave]: valor }));
@@ -278,6 +291,21 @@ export function EditorPlaca({ auto }: { auto: AutoPlaca }) {
           </div>
         </Seccion>
 
+        <Seccion titulo="Diseño">
+          <Opciones
+            etiqueta="Diseño"
+            valor={estilo.diseno}
+            opciones={[
+              { valor: "v1", texto: "Con card y logo" },
+              { valor: "v2", texto: "Estilo v2" },
+            ]}
+            onCambiar={(diseno) => {
+              cambiarEstilo({ diseno });
+              setDatos((d) => ({ ...d, etiqueta: etiquetaInicial(auto, diseno) }));
+            }}
+          />
+        </Seccion>
+
         <Seccion titulo="Formato">
           <Opciones
             etiqueta="Formato"
@@ -290,7 +318,7 @@ export function EditorPlaca({ auto }: { auto: AutoPlaca }) {
           />
         </Seccion>
 
-        <Seccion titulo="Card">
+        {estilo.diseno === "v1" && <Seccion titulo="Card">
           <Opciones
             etiqueta="Estilo de la card"
             valor={estilo.card}
@@ -338,7 +366,7 @@ export function EditorPlaca({ auto }: { auto: AutoPlaca }) {
               />
             </div>
           )}
-        </Seccion>
+        </Seccion>}
 
         <Seccion titulo="Etiqueta">
           <div className="flex flex-wrap gap-2">
@@ -388,7 +416,7 @@ export function EditorPlaca({ auto }: { auto: AutoPlaca }) {
         <Seccion titulo="Datos">
           <p className="mb-3 text-sm text-car-muted">Los cambios van solo a la imagen, no al catálogo. Un campo vacío no se muestra.</p>
           <div className="grid grid-cols-2 gap-3">
-            {CAMPOS.map(({ clave, texto }) => (
+            {CAMPOS.filter((c) => estilo.diseno === "v1" || c.clave !== "caja").map(({ clave, texto }) => (
               <label key={clave} className="block text-sm text-car-muted">
                 <span className="mb-1 block">{texto}</span>
                 <input value={datos[clave]} onChange={(e) => cambiarDato(clave, e.target.value)} className={CAMPO} />
@@ -409,6 +437,10 @@ export function EditorPlaca({ auto }: { auto: AutoPlaca }) {
               />
             )}
           </div>
+        </Seccion>
+
+        <Seccion titulo="Descripción para Instagram">
+          <DescripcionPost auto={auto} />
         </Seccion>
       </div>
 

@@ -1,18 +1,12 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ChevronLeft, Search, Star, X } from "lucide-react";
 import { sePuedeOptimizar } from "@/lib/imagen";
 import { coincide, esNuevoIngreso, formatearKm, type AutoPlaca } from "@/lib/placas/datos";
-
-// Solo en el navegador: dibuja en un canvas y arranca con el estilo guardado en localStorage.
-const EditorPlaca = dynamic(() => import("./editor-placa").then((m) => m.EditorPlaca), {
-  ssr: false,
-  loading: () => <p className="py-20 text-center text-car-muted">Abriendo el editor…</p>,
-});
+import { EditorPlacaDiferido } from "./editor-diferido";
 
 const RUTA = "/panel/placas";
 
@@ -64,7 +58,7 @@ export function PlacasView({ autos }: { autos: AutoPlaca[] }) {
       </header>
 
       {abierto ? (
-        <EditorPlaca key={abierto.id} auto={abierto} />
+        <EditorPlacaDiferido key={abierto.id} auto={abierto} />
       ) : (
         <main className="px-4 pb-16 pt-4 lg:px-6">
           <div className="relative">
