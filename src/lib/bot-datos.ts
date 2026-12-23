@@ -23,12 +23,20 @@ export type DatosBot = {
   truncado: boolean;
 };
 
-async function traerMensajes(db: SupabaseClient, desde: string): Promise<{ mensajes: MensajeIg[]; truncado: boolean }> {
+/** Instagram (sin la columna `canal`, el comportamiento de siempre) o Facebook. */
+export type CanalBot = "instagram" | "facebook";
+
+async function traerMensajes(
+  db: SupabaseClient,
+  desde: string,
+  canal: CanalBot,
+): Promise<{ mensajes: MensajeIg[]; truncado: boolean }> {
   const mensajes: MensajeIg[] = [];
   for (let pagina = 0; pagina < MAX_PAGINAS; pagina++) {
     const { data, error } = await db
       .from("ig_mensajes")
       .select("ig_user_id, role, content, created_at, nota")
+      .eq("canal", canal)
       .gte("created_at", desde)
       .order("created_at", { ascending: false })
       .range(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA - 1);
@@ -48,19 +56,19 @@ async function traerPerfiles(db: SupabaseClient): Promise<PerfilIg[]> {
   });
 }
 
-async function traerLeadsInstagram(db: SupabaseClient): Promise<LeadIg[]> {
-  const { data, error } = await db.from("leads").select("instagram_id, created_at").eq("origen", "instagram");
+async function traerLeadsDelCanal(db: SupabaseClient, canal: CanalBot): Promise<LeadIg[]> {
+  const { data, error } = await db.from("leads").select("instagram_id, created_at").eq("origen", canal);
   if (error) throw new Error(`No se pudieron leer los leads: ${error.message}`);
   return (data ?? []) as LeadIg[];
 }
 
 /** Lo necesario para resumir el bot y listar sus conversaciones de los últimos `dias` días. */
-export async function cargarDatosBot(db: SupabaseClient, dias: number): Promise<DatosBot> {
+export async function cargarDatosBot(db: SupabaseClient, dias: number, canal: CanalBot = "instagram"): Promise<DatosBot> {
   // Un día de más: el corte exacto se hace después, en hora argentina.
   const [{ mensajes, truncado }, perfiles, leads] = await Promise.all([
-    traerMensajes(db, haceDias(dias + 1)),
+    traerMensajes(db, haceDias(dias + 1), canal),
     traerPerfiles(db),
-    traerLeadsInstagram(db),
+    traerLeadsDelCanal(db, canal),
   ]);
   return { mensajes, perfiles, leads, truncado };
 }

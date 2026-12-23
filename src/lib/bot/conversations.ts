@@ -13,10 +13,11 @@ export async function reclamarMensaje(
   igUserId: string,
   mid: string,
   contenido: string,
+  canal: "instagram" | "facebook" = "instagram",
 ): Promise<boolean> {
   const { error } = await db
     .from("ig_mensajes")
-    .insert({ mid, ig_user_id: igUserId, role: "user", content: contenido });
+    .insert({ mid, ig_user_id: igUserId, role: "user", content: contenido, ...(canal !== "instagram" ? { canal } : {}) });
 
   if (!error) return true;
   if (error.code === VIOLACION_UNICA) return false;
@@ -31,12 +32,19 @@ export async function guardarSalida(
   db: SupabaseClient,
   igUserId: string,
   partes: Array<{ texto: string; mid: string | null }>,
+  canal: "instagram" | "facebook" = "instagram",
 ): Promise<void> {
   if (partes.length === 0) return;
 
-  const { error } = await db
-    .from("ig_mensajes")
-    .insert(partes.map((p) => ({ ig_user_id: igUserId, role: "assistant", content: p.texto, mid: p.mid })));
+  const { error } = await db.from("ig_mensajes").insert(
+    partes.map((p) => ({
+      ig_user_id: igUserId,
+      role: "assistant",
+      content: p.texto,
+      mid: p.mid,
+      ...(canal !== "instagram" ? { canal } : {}),
+    })),
+  );
 
   if (error) throw new Error(`No se pudo guardar la salida: ${error.message}`);
 }

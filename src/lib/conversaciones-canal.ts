@@ -7,18 +7,19 @@ import { FILTROS, type ConversacionResumen, type FiltroConversaciones, type Mens
  * Código puro, para poder probarlo.
  */
 
-export type Canal = "instagram" | "web";
+export type Canal = "instagram" | "web" | "facebook";
 
-/** `?canal=web` es la página; cualquier otra cosa (o nada) es Instagram, como siempre. */
+/** `?canal=web` es la página, `?canal=facebook` es Facebook; cualquier otra cosa (o nada) es Instagram, como siempre. */
 export function canalDeUrl(valor: string | undefined): Canal {
-  return valor === "web" ? "web" : "instagram";
+  return valor === "web" ? "web" : valor === "facebook" ? "facebook" : "instagram";
 }
 
 /**
- * Los filtros que tiene cada canal. "Postulaciones" es solo del bot de Instagram (la página no tiene postulaciones).
+ * Los filtros que tiene cada canal. "Postulaciones" es solo del bot (Instagram y Facebook comparten el mismo
+ * motor); la página no tiene postulaciones.
  */
 export function filtrosDelCanal(canal: Canal): Array<{ valor: FiltroConversaciones; texto: string }> {
-  if (canal === "instagram") return FILTROS;
+  if (canal !== "web") return FILTROS;
   return FILTROS.filter((f) => f.valor !== "postulaciones").map((f) =>
     f.valor === "fallas" ? { ...f, texto: "Con fallas del asistente" } : f,
   );
@@ -38,18 +39,19 @@ export function filtrarConversacionesWeb(filas: ConversacionResumen[], filtro: F
 
 /** Dirección de la lista de conversaciones; Instagram queda igual que antes (sin `canal`). */
 export function hrefConversaciones(a: { dias: number; filtro: FiltroConversaciones; canal?: Canal }): string {
-  return `/admin/conversaciones?dias=${a.dias}&filtro=${a.filtro}${a.canal === "web" ? "&canal=web" : ""}`;
+  return `/admin/conversaciones?dias=${a.dias}&filtro=${a.filtro}${a.canal && a.canal !== "instagram" ? `&canal=${a.canal}` : ""}`;
 }
 
 /** Dirección del detalle de una conversación. */
 export function hrefDetalle(id: string, canal: Canal = "instagram"): string {
-  return `/admin/conversaciones/${encodeURIComponent(id)}${canal === "web" ? "?canal=web" : ""}`;
+  return `/admin/conversaciones/${encodeURIComponent(id)}${canal !== "instagram" ? `?canal=${canal}` : ""}`;
 }
 
 /** Cómo se llama cada lado de la charla en cada canal. */
 export const ETIQUETAS_CANAL: Record<Canal, { cliente: string; bot: string }> = {
   instagram: { cliente: "Cliente", bot: "Bot" },
   web: { cliente: "Visitante", bot: "Asistente" },
+  facebook: { cliente: "Cliente", bot: "Bot" },
 };
 
 /** Las filas del chat web con la forma que espera `ChatConversacion` (el id del visitante hace de id de la persona). */

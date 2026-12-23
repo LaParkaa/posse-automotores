@@ -17,6 +17,7 @@ const DIAS_POR_DEFECTO = 30;
 
 const CANALES: Array<{ valor: Canal; texto: string }> = [
   { valor: "instagram", texto: "Instagram" },
+  { valor: "facebook", texto: "Facebook" },
   { valor: "web", texto: "Página web" },
 ];
 
@@ -40,7 +41,7 @@ export default async function ConversacionesPage({
     if (canal === "web") {
       datosWeb = await cargarDatosWeb(db, dias);
     } else {
-      datos = await cargarDatosBot(db, dias);
+      datos = await cargarDatosBot(db, dias, canal);
     }
   } catch (e) {
     console.error("[conversaciones]", e instanceof Error ? e.message : e);
@@ -57,13 +58,16 @@ export default async function ConversacionesPage({
   const leido = canal === "web" ? datosWeb : datos;
   const ahora = haceDias(0);
   const enVentana = ventanaDeDias(dias, ahora).enVentana;
+  const nombreCanal = canal === "facebook" ? "Facebook" : "Instagram";
 
   return (
     <AdminShell>
       <div className="mb-6">
         <h1 className="font-condensed text-3xl font-black italic text-car-white">Conversaciones</h1>
         <p className="mt-1 text-sm text-car-muted">
-          {canal === "web" ? "Lo que le escriben al asistente de la página y cómo responde" : "Lo que le escriben al bot de Instagram y cómo responde"}
+          {canal === "web"
+            ? "Lo que le escriben al asistente de la página y cómo responde"
+            : `Lo que le escriben al bot de ${nombreCanal} y cómo responde`}
         </p>
       </div>
 
@@ -158,8 +162,8 @@ export default async function ConversacionesPage({
               />
 
               <p className="text-xs leading-5 text-car-muted">
-                Se ven los mensajes del cliente y las respuestas del bot. Lo que Marcos escribe a mano desde Instagram no se guarda
-                acá, así que en esas charlas puede faltar su parte. Esta pantalla es solo de lectura: para contestar, usá Instagram.
+                Se ven los mensajes del cliente y las respuestas del bot. Lo que Marcos escribe a mano desde {nombreCanal} no se guarda
+                acá, así que en esas charlas puede faltar su parte. Esta pantalla es solo de lectura: para contestar, usá {nombreCanal}.
               </p>
             </>
           ) : null}

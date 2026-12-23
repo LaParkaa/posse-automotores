@@ -5,7 +5,15 @@ import { enviarCardAuto } from "@/app/admin/conversaciones/[id]/actions";
 type Opcion = { id: string; nombre: string; anio: number };
 
 /** Elegir un auto en venta y mandarle al cliente la misma card que manda el bot. */
-export function EnviarCardAuto({ igUserId, autos }: { igUserId: string; autos: Opcion[] }) {
+export function EnviarCardAuto({
+  igUserId,
+  autos,
+  canal = "instagram",
+}: {
+  igUserId: string;
+  autos: Opcion[];
+  canal?: "instagram" | "facebook";
+}) {
   const [vehiculoId, setVehiculoId] = useState(autos[0]?.id ?? "");
   const [estado, setEstado] = useState<{ ok: boolean; texto: string } | null>(null);
   const [enviando, startTransition] = useTransition();
@@ -15,7 +23,7 @@ export function EnviarCardAuto({ igUserId, autos }: { igUserId: string; autos: O
   function enviar() {
     setEstado(null);
     startTransition(async () => {
-      const r = await enviarCardAuto(igUserId, vehiculoId);
+      const r = await enviarCardAuto(igUserId, vehiculoId, canal);
       setEstado(r.ok ? { ok: true, texto: "Card enviada ✓" } : { ok: false, texto: r.error });
     });
   }
@@ -41,7 +49,7 @@ export function EnviarCardAuto({ igUserId, autos }: { igUserId: string; autos: O
           disabled={enviando || !vehiculoId}
           className="shrink-0 rounded bg-car-gold px-5 py-2.5 text-sm font-bold text-car-black disabled:opacity-50"
         >
-          {enviando ? "Enviando…" : "Enviar por Instagram"}
+          {enviando ? "Enviando…" : `Enviar por ${canal === "facebook" ? "Facebook" : "Instagram"}`}
         </button>
       </div>
       {estado && <p className={`mt-2 text-sm ${estado.ok ? "text-[#25D366]" : "text-red-300"}`}>{estado.texto}</p>}

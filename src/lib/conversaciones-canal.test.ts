@@ -25,8 +25,9 @@ const fila = (parcial: Partial<MensajeWebFila>): MensajeWebFila => ({
 });
 
 describe("canalDeUrl", () => {
-  it("solo ?canal=web es la página; lo demás es Instagram", () => {
+  it("?canal=web es la página, ?canal=facebook es Facebook; lo demás es Instagram", () => {
     expect(canalDeUrl("web")).toBe("web");
+    expect(canalDeUrl("facebook")).toBe("facebook");
     expect(canalDeUrl(undefined)).toBe("instagram");
     expect(canalDeUrl("instagram")).toBe("instagram");
     expect(canalDeUrl("cualquier-cosa")).toBe("instagram");
@@ -38,15 +39,19 @@ describe("hrefConversaciones", () => {
     expect(hrefConversaciones({ dias: 30, filtro: "todas" })).toBe("/admin/conversaciones?dias=30&filtro=todas");
     expect(hrefConversaciones({ dias: 7, filtro: "fallas", canal: "instagram" })).toBe("/admin/conversaciones?dias=7&filtro=fallas");
   });
-  it("la página agrega canal=web y conserva dias y filtro", () => {
+  it("la página agrega canal=web y Facebook canal=facebook, y conservan dias y filtro", () => {
     expect(hrefConversaciones({ dias: 90, filtro: "fallas", canal: "web" })).toBe("/admin/conversaciones?dias=90&filtro=fallas&canal=web");
+    expect(hrefConversaciones({ dias: 90, filtro: "fallas", canal: "facebook" })).toBe(
+      "/admin/conversaciones?dias=90&filtro=fallas&canal=facebook",
+    );
   });
 });
 
 describe("hrefDetalle", () => {
-  it("Instagram sin canal, la página con ?canal=web", () => {
+  it("Instagram sin canal, la página con ?canal=web, Facebook con ?canal=facebook", () => {
     expect(hrefDetalle("12345678")).toBe("/admin/conversaciones/12345678");
     expect(hrefDetalle("abc-12345678", "web")).toBe("/admin/conversaciones/abc-12345678?canal=web");
+    expect(hrefDetalle("12345678", "facebook")).toBe("/admin/conversaciones/12345678?canal=facebook");
   });
   it("escapa el id", () => {
     expect(hrefDetalle("a/b?c", "web")).toBe("/admin/conversaciones/a%2Fb%3Fc?canal=web");
@@ -54,8 +59,9 @@ describe("hrefDetalle", () => {
 });
 
 describe("filtros por canal", () => {
-  it("Instagram tiene todos; la página no tiene Postulaciones pero sí Dejaron sus datos", () => {
+  it("Instagram y Facebook tienen todos; la página no tiene Postulaciones pero sí Dejaron sus datos", () => {
     expect(filtrosDelCanal("instagram")).toBe(FILTROS);
+    expect(filtrosDelCanal("facebook")).toBe(FILTROS);
     expect(filtrosDelCanal("web").map((f) => f.valor)).toEqual(["todas", "fallas", "datos"]);
   });
   it("un filtro que la página no tiene vale como todas", () => {
